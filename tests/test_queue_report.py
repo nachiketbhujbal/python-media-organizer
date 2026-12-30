@@ -270,3 +270,33 @@ def test_report_rejects_action_or_disclosure_options(tmp_path, args):
         run("--log-file", tmp_path / "log", "queue", "report", manifest).returncode == 2
     )
     assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize(
+    ("stage", "action", "field"),
+    [
+        ("duplicate-disposition", "quarantine-apply", "bytes"),
+        ("duplicate-disposition", "quarantine-apply", "manifest_sha256"),
+        ("rename-apply", "run", "decision_digest"),
+        ("final-verification", "run", "destination_bytes"),
+    ],
+)
+def test_signed_off_job_rejects_substituted_outcome(tmp_path, stage, action, field):
+    entry, manifest, _ = managed_fixture(tmp_path)
+    assert run("queue", "resume", manifest, "--apply").returncode == 0
+    directory = Path(entry["state_directory"])
+    state = _load_state(_state_path(directory))
+    attempt = next(a for a in state.attempts if a.stage == stage and a.action == action)
+    path = directory / attempt.outcome_file
+    record = json.loads(path.read_bytes())
+    value = record["data"][field]
+    record["data"][field] = (
+        999
+        if isinstance(value, int)
+        else value[:-1] + ("b" if value[-1] == "a" else "a")
+    )
+    write(path, record)
+    before = snapshot(tmp_path)
+    result = run("queue", "report", manifest, "--json")
+    assert result.returncode == 2 and not result.stdout
+    assert snapshot(tmp_path) == before

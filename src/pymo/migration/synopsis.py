@@ -393,7 +393,14 @@ def _preservation_data(outcome: dict[str, Any] | None) -> dict[str, Any] | None:
 def build_report(log_dir: Path, state: MigrationState) -> dict[str, Any]:
     """Project strict private outcomes into the stable aggregate report schema."""
 
-    values = _outcomes(log_dir, state)
+    return project_report(state, _outcomes(log_dir, state))
+
+
+def project_report(
+    state: MigrationState, values: list[tuple[Attempt, dict[str, Any]]]
+) -> dict[str, Any]:
+    """Render the same validated records used to check historical decisions."""
+
     run_attempts = [
         attempt
         for attempt in state.attempts

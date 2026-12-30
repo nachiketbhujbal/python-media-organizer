@@ -6,56 +6,76 @@ from contextlib import ExitStack
 from pathlib import Path
 from typing import Any
 
-from pymo import migrate
-from pymo.migration.coordinator_state import MigrationState, _load_state, _state_path
+from pymo.migration.coordinator_state import (
+    Attempt,
+    MigrationState,
+    _load_state,
+    _state_path,
+)
 from pymo.migration.preauthorization import apply_preview_stage
 from pymo.migration.private_io import PrivateIO
 from pymo.migration.queue_manifest import QueuePlanningError
 from pymo.migration.queue_plan import BoundJob, bind_queue
 from pymo.migration.queue_records import _existing_lock, _require_artifacts, _storage
-from pymo.migration.synopsis import build_report
+from pymo.migration.synopsis import _outcomes, project_report
 from pymo.migration.unattended_binding import require_unattended_policy_binding
 
 # Public queue outcome contract, independent of plan and migration report schemas.
 QUEUE_REPORT_SCHEMA_VERSION = 1
 
 
-def _check_decisions(job: BoundJob, state: MigrationState) -> None:
-    """Check recorded decisions only. A pending mismatch is still reportable."""
-    directory = job.declaration.state_directory
+def _check_decisions(
+    job: BoundJob, state: MigrationState, values: list[tuple[Attempt, dict[str, Any]]]
+) -> None:
+    """Check only decisions already taken, using their preceding evidence."""
     policy = job.policy
+    records = {a.outcome_file: value for a, value in values}
+    evidence: dict[str, dict[str, Any]] = {}
+
+    def require(stage: str) -> dict[str, Any]:
+        if stage not in evidence:
+            raise QueuePlanningError("missing decision evidence")
+        return evidence[stage]
+
     for attempt in state.attempts:
         action = attempt.action
-        if action in {"acknowledge-review", "acknowledge-status"}:
-            policy.require_checkpoint(
-                attempt.stage,
-                migrate._recorded_outcome(directory, state, attempt.stage),
-            )
-        elif action == "run" and attempt.apply:
-            policy.require_checkpoint(
-                attempt.stage,
-                migrate._recorded_outcome(
-                    directory, state, apply_preview_stage(attempt.stage)
-                ),
-            )
+        stage = attempt.stage
+        observed = records.get(attempt.outcome_file)
+        if action == "run":
+            if observed is not None:
+                evidence[stage] = observed
+            if attempt.apply:
+                preview = require(apply_preview_stage(stage))
+                policy.require_checkpoint(stage, preview)
+                if attempt.exit_status == 0:
+                    # Cache activity and actual directory cleanup can vary.
+                    expected = preview["data"]
+                    actual = require(stage)["data"]
+                    if any(
+                        actual[key] != value
+                        for key, value in expected.items()
+                        if key not in {"cache", "directories_removed"}
+                    ):
+                        raise QueuePlanningError(
+                            "applied decisions differ from preview"
+                        )
+        elif action in {"acknowledge-review", "acknowledge-status"}:
+            policy.require_checkpoint(stage, require(stage))
         elif action == "signoff":
-            policy.require_checkpoint(
-                "final-signoff",
-                migrate._recorded_outcome(directory, state, attempt.stage),
-            )
-        elif attempt.stage == "duplicate-disposition":
+            policy.require_checkpoint("final-signoff", require(stage))
+        elif stage == "duplicate-disposition":
             decision = policy.require_checkpoint(
-                attempt.stage,
-                migrate._recorded_outcome(directory, state, "without-dups-simulation"),
+                stage, require("without-dups-simulation")
             )
             if action in {"quarantine-preview", "quarantine-apply"}:
                 if decision != "quarantine-dups":
                     raise QueuePlanningError("unexpected managed disposition")
+                if observed is not None:
+                    evidence[action] = observed
                 if action == "quarantine-apply":
-                    preview = migrate._latest_quarantine_preview(directory, state)
-                    if preview is None:
-                        raise QueuePlanningError("missing quarantine preview")
-                    policy.require_quarantine_plan(preview)
+                    policy.require_quarantine_plan(require("quarantine-preview"))
+                    if attempt.exit_status == 0:
+                        policy.require_quarantine_plan(require(action))
             elif decision != action:
                 raise QueuePlanningError("recorded disposition differs from policy")
 
@@ -66,9 +86,9 @@ def _project(job: BoundJob, binding: PrivateIO) -> dict[str, Any]:
     job.policy.require_binding(state)
     require_unattended_policy_binding(directory, state, job.policy)
     _require_artifacts(state, _storage(binding))
-    report = build_report(directory, state)
-    _check_decisions(job, state)
-    return report
+    values = _outcomes(directory, state)
+    _check_decisions(job, state, values)
+    return project_report(state, values)
 
 
 def _row(ordinal: int, report: dict[str, Any] | None) -> dict[str, Any]:
