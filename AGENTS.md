@@ -256,6 +256,12 @@ never duplicate the version in source or static project metadata.
   ordinal selection for failed read/preview retries. Individual selection must
   not imply whole-queue completion or waive another job's unsafe state. Never
   infer lost child completion or treat recovery as fresh preservation sign-off.
+- `queue report MANIFEST [--json]` projects all declared jobs from a locked,
+  read-only snapshot. Preserve per-job uncertainty, strict policy and outcome
+  checks, private ordinals, and the distinction between completed stages and
+  recorded sign-off. Refuse partial output on unsafe or changing records.
+  Never open media content, create state or treat history as fresh evidence.
+  Version the public schema before changing fields, types or semantics.
 - `migrate --json` is an explicit read-only projection of one existing strict
   coordinator run. Require its existing private state and lock, validate the
   complete lifecycle and typed outcome history, recheck state, outcomes, and

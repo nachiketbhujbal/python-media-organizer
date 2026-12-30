@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-import fcntl
 import os
-import stat
 import sys
-from collections.abc import Iterator
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,10 +17,10 @@ from pymo.managed_quarantine import (
     _require_no_unresolved,
 )
 from pymo.migration.coordinator_state import MigrationState, _load_state, _state_path
-from pymo.migration.policy_files import _pinned_private_parent
 from pymo.migration.private_io import PrivateIO
 from pymo.migration.queue_manifest import Endpoint, QueuePlanningError
 from pymo.migration.queue_plan import BoundJob, bind_queue
+from pymo.migration.queue_records import _existing_lock, _require_artifacts, _storage
 from pymo.migration.queue_run import (
     _execute_job,
     _initial_state,
@@ -34,7 +31,6 @@ from pymo.migration.queue_run import (
 from pymo.migration.synopsis import validate_synopsis_history
 from pymo.migration.unattended_binding import (
     require_unattended_policy_binding,
-    unattended_policy_binding_path,
 )
 from pymo.migration.workflow import _stages
 from pymo.quarantine_copy import verify_copy
@@ -46,75 +42,6 @@ class RecoveryJob:
     files: dict[str, tuple[int, ...]]
     completed: bool
     retry_required: bool
-
-
-@contextmanager
-def _existing_lock(directory: Endpoint) -> Iterator[PrivateIO]:
-    """Hold the original existing lock without creating any private entry."""
-    path = directory.path / "pymo-migration-state.lock"
-    with _pinned_private_parent(path, directory.ancestry) as (parent, name, _):
-        descriptor = os.open(
-            name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent
-        )
-        try:
-            value = os.fstat(descriptor)
-            binding = PrivateIO(
-                directory.path, directory.ancestry, (value.st_dev, value.st_ino)
-            )
-            binding.require_current()
-            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            binding.require_current()
-            yield binding
-            binding.require_current()
-        finally:
-            os.close(descriptor)
-
-
-def _storage(binding: PrivateIO) -> dict[str, tuple[int, ...]]:
-    """Exhaustively pin all entries, including unreferenced child/scratch files."""
-    with binding.pinned(_state_path(binding.directory)) as (parent, _, _):
-        names = os.listdir(parent)
-        result: dict[str, tuple[int, ...]] = {}
-        for name in names:
-            value = os.stat(name, dir_fd=parent, follow_symlinks=False)
-            if (
-                not stat.S_ISREG(value.st_mode)
-                or value.st_nlink != 1
-                or value.st_mode & 0o077
-                or value.st_uid != os.getuid()
-            ):
-                raise QueuePlanningError("unsafe recovery artifact")
-            result[name] = (
-                value.st_dev,
-                value.st_ino,
-                value.st_mode,
-                value.st_nlink,
-                value.st_size,
-                value.st_mtime_ns,
-                value.st_ctime_ns,
-            )
-        if set(os.listdir(parent)) != set(names):
-            raise QueuePlanningError("recovery artifact namespace changed")
-        return result
-
-
-def _require_artifacts(
-    state: MigrationState, files: dict[str, tuple[int, ...]]
-) -> None:
-    expected = {
-        "pymo-migration-state.json",
-        "pymo-migration-state.lock",
-        unattended_policy_binding_path(Path("/")).name,
-    }
-    children = []
-    for attempt in state.attempts:
-        for name in (attempt.log_file, attempt.outcome_file):
-            if name is not None:
-                children.append(name)
-    if len(children) != len(set(children)) or set(files) != expected | set(children):
-        raise QueuePlanningError(
-            "incomplete or unreferenced recovery artifacts require review"
-        )
 
 
 def _retained_evidence(job: BoundJob, state: MigrationState) -> None:

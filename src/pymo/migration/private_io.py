@@ -11,6 +11,15 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
+
+
+def unique_record(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject ambiguous JSON keys at every level of a private record."""
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate private record field")
+    return result
 
 
 @dataclass(frozen=True)

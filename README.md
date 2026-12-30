@@ -106,7 +106,7 @@ The release and installation evidence is recorded in [ADR 0111](docs/adrs/0111-v
 The sequence through v0.7.5 has delivered cross-filesystem retention and
 reviewed policy authoring. Version 0.7.2 adds read-only queue planning;
 version 0.7.3 adds sequential execution. Version 0.7.4 adds explicit recovery;
-aggregate reporting remains planned.
+the v0.7.5 candidate adds combined reporting.
 Completing the sequence is a production-readiness
 reassessment point, not permission to clear source storage. Follow the [readiness checklist](docs/MIGRATION.md#production-readiness-checklist)
 for peak space, byte-distinct metadata variants, protected baselines, initial
@@ -493,8 +493,7 @@ pymo queue run "/private-plans/queue.json" --apply  # execute new jobs
 
 Each job receives separate private state. The queue stops at the first unhandled
 outcome and preserves partial work. Existing state is refused by `queue run`;
-the separate v0.7.4 recovery command is described below. Aggregate outcomes
-remain later work. See [execution boundaries](docs/QUEUE_EXECUTION.md).
+the separate v0.7.4 recovery command is described below. See [execution boundaries](docs/QUEUE_EXECUTION.md).
 
 ### Recover interrupted queue work
 
@@ -512,6 +511,20 @@ needs explicit retry selection; partial mutations, orphan output and unsafe
 state stop for review. Individual selection does not claim the whole queue
 completed. Existing runs require the exact original pymo version and policies.
 See [queue recovery](docs/QUEUE_RECOVERY.md) for the recovery and skip limits.
+
+### Check every job in a queue
+
+The v0.7.5 candidate adds a historical report over the same private manifest.
+
+```bash
+pymo queue report "/private-plans/queue.json"
+pymo queue report "/private-plans/queue.json" --json
+```
+
+A stopped job keeps the queue stopped even when other jobs have signed off.
+Exit 1 includes a valid report with unfinished work. Exit 2 means the report
+could not be verified. Reporting leaves files untouched and performs no fresh
+media checks. See [queue report schema 1](docs/QUEUE_REPORT.md).
 
 ### Verify a migration by exact bytes and media content
 
