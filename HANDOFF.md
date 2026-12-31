@@ -45,6 +45,12 @@ migration and queue interfaces. See `docs/ANALYSIS.md`. Reassess readiness
 one collection at a time before any production work. Scheduling now starts
 with measurements in 0.7.7.
 
+Version 0.7.6 is released and installed. ADR 0123 records the corrected
+review target, 946 passing tests, protected merge, tag and package checks.
+Pause for joint review before any live collection work. A whole-library
+forecast and scheduling changes are optional. A future CI improvement
+should address native package setup variability without losing coverage.
+
 ## Version 0.7.5 release
 
 ADR 0120 adds `queue report MANIFEST [--json]`. The CLI calls
@@ -60,10 +66,8 @@ tests. The owner passed 935 tests with no skips and 89 percent
 coverage. PR #79 merged as `23493458985363d2e316e7c14d955ec8a17aff7f`.
 The exact merge passed run `52869637945`. Tag `v0.7.5` points to that merge
 and passed run `52870877351`. ADR 0121 records artifact and installation proof.
-The local command reports `pymo 0.7.5`.
-
-Pause here for joint production-readiness review before additional engineering
-or real collection work. The report describes saved outcomes only.
+The installed command reported `pymo 0.7.5` at that release. The queue report
+describes saved outcomes only. The subsequent review prioritized analysis.
 
 ## Version 0.7.4 release
 

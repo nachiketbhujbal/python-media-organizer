@@ -242,7 +242,7 @@ reviewed unattended-policy authoring before queue orchestration.
 | 0.7.3 | Sequential queue execution | Execute validated manifest entries sequentially by default, isolate every collection's state, and stop safely on the first unhandled outcome. ADR 0116 defines explicit apply and strict completion boundaries; ADR 0117 records release proof. | Released |
 | 0.7.4 | Queue recovery | Resume individual collection jobs without rerunning completed work, define retry and skip policy, and preserve every fresh-evidence boundary. ADR 0118 defines explicit recovery, read retries and refusal of ambiguous partial mutations; ADR 0119 records release evidence. | Released |
 | 0.7.5 | Queue synopsis | Aggregate stable per-collection outcomes into a path-private queue report without allowing one collection's success to mask another's failure or uncertainty. ADR 0120 defines historical reports. ADR 0121 records release evidence. | Released |
-| 0.7.6 | [Read-only collection analysis](adrs/0122-collection-analysis.md) | Inventory arbitrary layouts and report mutually exclusive byte and exact-content extras, scope, time and incomplete evidence. Evaluate one collection at a time. | Implemented |
+| 0.7.6 | [Read-only collection analysis](adrs/0122-collection-analysis.md) | Inventory arbitrary layouts and report mutually exclusive byte and exact-content extras, scope, time and incomplete evidence. Evaluate one collection at a time. ADR 0123 records release evidence. | Released |
 | 0.7.7 | Storage-aware scheduler measurements | Model stage dependencies and storage topology and collect representative CPU, memory, thermal, cache-lock, and device-contention evidence without enabling new concurrency. | Planned |
 | 0.7.8 | Bounded intra-collection scheduling | Enable only benchmark-proven independent work within one collection, with explicit limits, current cache-publication safety, and a sequential fallback. | Planned |
 | 0.7.9 | Bounded cross-collection scheduling | Add storage-aware cross-collection execution and later-collection cache warming only where measured topology and workload evidence show a material benefit; remain sequential by default. | Planned |
@@ -264,7 +264,8 @@ production approval. The readiness checklist is in
 Capacity must cover peak staged and retained data, and byte-distinct variants
 need explicit review even when displayed pixels or playback match. Initial
 copying/rescue and eventual operator cleanup remain separate from queueing.
-Concurrency is not required before production use.
+Review readiness for the next collection independently. A whole-library
+forecast and concurrency are optional.
 
 Required engineering gates continue. Repeated operational pilots are not a
 release ritual: use a targeted isolated working copy only for a specific

@@ -1122,3 +1122,7 @@ alias of the review directory being counted as potential savings. Match the
 discovered directory by physical identity before inspection and recheck that
 binding at completion. Regression tests cover both volume naming conventions
 and a directory replaced during analysis.
+
+Independent Terra Medium review accepted the corrected implementation
+`2c0d844c3b9f52d97a8941c91979c3e452c61a9c`. All 11 focused tests passed.
+ADR 0123 records the protected merge, tag and installation checks.
