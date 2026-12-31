@@ -37,6 +37,14 @@ must answer an unresolved question. Ordinary development needs no production
 source access. No collection cleanup, baseline mutation, or release is implied
 by this documentation change.
 
+## Version 0.7.6 collection analysis
+
+ADR 0122 adds independent analysis schema 1. The command in `analyze.py`
+delegates to `analysis.py` and preserves the existing scan, mutation,
+migration and queue interfaces. See `docs/ANALYSIS.md`. Reassess readiness
+one collection at a time before any production work. Scheduling now starts
+with measurements in 0.7.7.
+
 ## Version 0.7.5 release
 
 ADR 0120 adds `queue report MANIFEST [--json]`. The CLI calls

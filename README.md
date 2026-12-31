@@ -33,6 +33,14 @@ preserve the problem as a visible health finding while continuing over readable
 neighbors. Validation may record disposable cache evidence unless `--no-cache`
 is explicit, but it never changes media or authoritative action history.
 
+## Analyze before organizing
+
+Run `pymo analyze "/path/to/collection" --json` for fresh byte counts across
+five file kinds. Add `--full` for exact displayed pictures and decoded video,
+or use `--inventory-only` for counts and sizes without duplicate analysis.
+Any layout works. No cache, logs, or media writes are needed. Partial reports
+exit 1. See [analysis schema 1](docs/ANALYSIS.md) before using estimates.
+
 ## Requirements and installation
 
 - Python 3.11 or newer

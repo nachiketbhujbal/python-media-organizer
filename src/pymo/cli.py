@@ -10,6 +10,7 @@ from pathlib import Path
 
 from pymo import (
     __version__,
+    analyze,
     correct_extensions,
     migrate,
     organize,
@@ -37,6 +38,7 @@ def _commands() -> dict[str, Callable[[Sequence[str] | None], int]]:
     """Build the small dispatch table without mutable module-level state."""
     return {
         "scan": scan.main,
+        "analyze": analyze.main,
         "cache": cache_cli.main,
         "validate": validate.main,
         "verify-migration": verify_migration.main,
@@ -73,9 +75,13 @@ def _supports_show_files(command: str, cache_action: str | None) -> bool:
 
 
 def _supports_show_ignored(command: str, cache_action: str | None) -> bool:
-    return command not in {"cache", "quarantine-dups", "policy", "queue"} or (
-        command == "cache" and cache_action in {"warm", "refresh"}
-    )
+    return command not in {
+        "analyze",
+        "cache",
+        "quarantine-dups",
+        "policy",
+        "queue",
+    } or (command == "cache" and cache_action in {"warm", "refresh"})
 
 
 def _contains_option(arguments: Sequence[str], options: set[str]) -> bool:
@@ -198,6 +204,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         and args.command != "migrate"
     ):
         parser.error("--file-log-level requires --log-file")
+    if args.command == "analyze" and (args.log_file is not None or args.show_ignored):
+        parser.error("analyze is aggregate only and does not write logs")
     if args.command == "policy" and (
         args.log_file is not None or args.config is not None or args.show_ignored
     ):
@@ -213,7 +221,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     started_at = time.monotonic()
     structured_json = (
         args.command
-        in {"scan", "validate", "cache", "verify-migration", "migrate", "queue"}
+        in {
+            "analyze",
+            "scan",
+            "validate",
+            "cache",
+            "verify-migration",
+            "migrate",
+            "queue",
+        }
         and "--json" in args.arguments
     )
     if args.command == "migrate" and structured_json and args.visibility == "full":

@@ -6,6 +6,13 @@ All notable changes to `python-media-organizer` will be recorded here.
 
 No pending changes.
 
+## 0.7.6 - 2026-12-31
+
+- Add `analyze` for one arbitrary-layout collection. Report fresh byte
+  extras in five categories and optional exact picture and video variants.
+- Preserve measured zeros, unassessed stages, partial results, timings and
+  scope in an independent path-private JSON report. No action or cache writes.
+
 ## 0.7.5 - 2026-12-30
 
 - Add read-only `queue report MANIFEST [--json]` with ordered job outcomes,
