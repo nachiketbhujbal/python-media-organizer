@@ -4,7 +4,9 @@ All notable changes to `python-media-organizer` will be recorded here.
 
 ## Unreleased
 
-### 0.7.5 candidate
+No pending changes.
+
+## 0.7.5 - 2026-12-30
 
 - Add read-only `queue report MANIFEST [--json]` with ordered job outcomes,
   explicit unsigned and stopped states, review counts and observed child work.

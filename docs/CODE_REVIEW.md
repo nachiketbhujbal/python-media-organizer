@@ -1096,7 +1096,7 @@ ADR 0120 separates historical reporting from recovery. Owner tests exercise
 mixed states, interrupted and retried work, missing or changed artifacts,
 privacy, and retained evidence without fresh media reads.
 
-**QUEUE-REPORT-R01 (high, corrected pending re-review).** Independent review
+**QUEUE-REPORT-R01 (high, resolved in v0.7.5).** Independent review
 of `0fefd1060510effc2510806d8888b4261d710ee9` confirmed that changing a
 successful managed quarantine's recorded byte count or manifest digest could
 still return signed-off status. The report now checks both successful managed
@@ -1104,3 +1104,12 @@ results against the authorized plan and compares stable applied decisions
 with the approved preview. It uses the same parsed outcomes for those checks
 and reporting. Regressions also cover a changed rename decision digest and
 final verification byte count. Any contradiction suppresses the entire report.
+
+Independent Terra Medium review accepted the corrected commit
+`9675665f34d93bc23b4ffbc7bbb7327c37ce44e1` after passing all 33 reporting tests.
+No review waiver was used. ADR 0121 records the owner checks, protected
+merge, immutable tag and installed artifact verification.
+
+**QUEUE-HELP-01 (low, open).** Installed `pymo queue report --help` omits
+`queue` in its usage line. The report guide gives the full working invocation.
+Correct the nested parser label and test its help in a future change.
