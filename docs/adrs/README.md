@@ -128,3 +128,4 @@ old one rather than rewriting why the earlier choice was made.
 | [0120](0120-queue-synopsis.md) | Historical queue reports |
 | [0121](0121-v0.7.5-release-truth.md) | Version 0.7.5 release evidence and review pause |
 | [0122](0122-collection-analysis.md) | Read-only collection analysis |
+| [0123](0123-v0.7.6-release-truth.md) | Version 0.7.6 release evidence and review boundary |

@@ -12,6 +12,7 @@ No pending changes.
   extras in five categories and optional exact picture and video variants.
 - Preserve measured zeros, unassessed stages, partial results, timings and
   scope in an independent path-private JSON report. No action or cache writes.
+- See [ADR 0123](adrs/0123-v0.7.6-release-truth.md) for release verification.
 
 ## 0.7.5 - 2026-12-30
 

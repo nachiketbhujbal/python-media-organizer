@@ -114,7 +114,9 @@ The release and installation evidence is recorded in [ADR 0111](docs/adrs/0111-v
 Versions 0.7.0 through 0.7.5 deliver cross-filesystem retention, reviewed
 policy authoring, queue planning, sequential execution, explicit recovery
 and combined reporting. [ADR 0121](docs/adrs/0121-v0.7.5-release-truth.md)
-records the release checks. Production use still requires a separate review.
+records the queue release checks. Version 0.7.6 adds [read-only collection
+analysis](docs/ANALYSIS.md). [ADR 0123](docs/adrs/0123-v0.7.6-release-truth.md)
+records its release checks. Review one collection at a time before live use.
 Follow the [readiness checklist](docs/MIGRATION.md#production-readiness-checklist)
 for peak space, byte-distinct metadata variants, protected baselines, initial
 copying, fresh preservation checks, and operator-managed cleanup. Further
