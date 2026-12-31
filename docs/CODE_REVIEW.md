@@ -1113,3 +1113,12 @@ merge, immutable tag and installed artifact verification.
 **QUEUE-HELP-01 (low, open).** Installed `pymo queue report --help` omits
 `queue` in its usage line. The report guide gives the full working invocation.
 Correct the nested parser label and test its help in a future change.
+
+## v0.7.6 collection analysis
+
+**ANALYSIS-R01 (high, resolved).** Independent Terra review of
+`b313e618220a2ffdb5148d2626d87db54e10a352` reproduced a case-insensitive
+alias of the review directory being counted as potential savings. Match the
+discovered directory by physical identity before inspection and recheck that
+binding at completion. Regression tests cover both volume naming conventions
+and a directory replaced during analysis.
