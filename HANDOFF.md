@@ -37,6 +37,16 @@ must answer an unresolved question. Ordinary development needs no production
 source access. No collection cleanup, baseline mutation, or release is implied
 by this documentation change.
 
+## Version 0.7.5 candidate
+
+ADR 0120 adds `queue report MANIFEST [--json]`. The CLI calls
+`migration/queue_report.py` for the whole locked snapshot and both renderings.
+`migration/queue_records.py` shares existing lock and private entry checks with
+recovery. Reports reuse the schema 4 migration projection without media reads,
+execution or state creation. Signed-off, unsigned, stopped, pending and
+not-started rows remain distinct. See `docs/QUEUE_REPORT.md` for schema 1.
+Pause after publication for joint readiness evaluation.
+
 ## Version 0.7.4 release
 
 ADR 0118 defines explicit `queue resume MANIFEST`, with zero-write recovery

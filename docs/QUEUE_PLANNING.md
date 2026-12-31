@@ -12,7 +12,7 @@ Even a stale media plan can pass this declaration check. Fresh target, policy,
 receipt, configuration and checkpoint checks remain mandatory during execution.
 Version 0.7.3 adds separate [sequential execution](QUEUE_EXECUTION.md).
 Version 0.7.4 adds separate [recovery](QUEUE_RECOVERY.md).
-Outcome aggregation remains a later roadmap unit.
+A separate [queue report](QUEUE_REPORT.md) summarizes recorded outcomes.
 
 ## Private manifest schema 1
 
@@ -123,7 +123,7 @@ only from the fixed workflow and supported disposition choices. There are 25
 steps normally, or 27 with managed quarantine. Roots, filenames, identities,
 digests, timestamps and arbitrary manifest text are omitted.
 
-This is a planning projection, separate from the future queue outcome synopsis.
+This is a planning projection, separate from the queue outcome synopsis.
 Any incompatible public field, type, allowed value or meaning change requires
 a new schema version. JSON has no logging prefix or runtime footer. Exit 0 means
 only that the declaration checks passed; unsafe setup returns 2, emits no JSON,

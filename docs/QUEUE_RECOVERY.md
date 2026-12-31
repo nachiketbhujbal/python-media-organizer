@@ -15,7 +15,7 @@ and retained-tree evidence and temporarily acquire existing advisory locks,
 but creates no files, locks, logs, directories, cache, history or child process.
 The preview uses aggregate ordinals and fixed status labels without paths.
 Execution uses the existing migration engine's console and private log locators.
-There is no queue JSON outcome report in this release.
+Use [queue report](QUEUE_REPORT.md) for a separate read-only summary.
 
 ## Selection and retries
 

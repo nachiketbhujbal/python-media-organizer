@@ -82,3 +82,6 @@ Version 0.7.4 adds [explicit queue recovery](QUEUE_RECOVERY.md) under
 refusing unresolved partial work.
 [ADR 0119](adrs/0119-v0.7.4-release-truth.md) records its verified publication,
 tagged artifacts and installation. Aggregate synopsis remains v0.7.5.
+
+The v0.7.5 candidate adds the [queue report](QUEUE_REPORT.md) under
+[ADR 0120](adrs/0120-queue-synopsis.md).

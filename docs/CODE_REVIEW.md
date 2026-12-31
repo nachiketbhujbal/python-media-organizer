@@ -1089,3 +1089,18 @@ and R02 remain resolved; no review waiver was used. PR #77, exact-main and
 immutable tagged release gates passed. ADR 0119 records exact run, tag,
 artifact and installed recovery proof. Release records do not change runtime
 behavior or turn historical completion into fresh preservation evidence.
+
+## v0.7.5 historical queue reports
+
+ADR 0120 separates historical reporting from recovery. Owner tests exercise
+mixed states, interrupted and retried work, missing or changed artifacts,
+privacy, and retained evidence without fresh media reads.
+
+**QUEUE-REPORT-R01 (high, corrected pending re-review).** Independent review
+of `0fefd1060510effc2510806d8888b4261d710ee9` confirmed that changing a
+successful managed quarantine's recorded byte count or manifest digest could
+still return signed-off status. The report now checks both successful managed
+results against the authorized plan and compares stable applied decisions
+with the approved preview. It uses the same parsed outcomes for those checks
+and reporting. Regressions also cover a changed rename decision digest and
+final verification byte count. Any contradiction suppresses the entire report.

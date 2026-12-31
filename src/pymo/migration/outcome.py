@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Literal
 
-from pymo.migration.private_io import PrivateIO, parse_private_io
+from pymo.migration.private_io import PrivateIO, parse_private_io, unique_record
 from pymo.migration.roots import (
     DirectoryIdentityError,
     existing_directories_are_disjoint,
@@ -870,8 +870,8 @@ def read_outcome(
         finally:
             os.close(descriptor)
     try:
-        value = json.loads(b"".join(chunks))
-    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        value = json.loads(b"".join(chunks), object_pairs_hook=unique_record)
+    except ValueError as error:
         raise MigrationOutcomeError("migration outcome is not valid JSON") from error
     return validate_outcome(
         value,

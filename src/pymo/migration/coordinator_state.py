@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
 
-from pymo.migration.private_io import PrivateIO
+from pymo.migration.private_io import PrivateIO, unique_record
 from pymo.migration.workflow import CoordinatorOptions, _stages
 
 # This identifies the private restart-state compatibility contract. Version 6
@@ -542,9 +542,10 @@ def _validate_attempt_order(attempts: tuple[Attempt, ...], next_stage: int) -> N
 def _load_state(path: Path, *, private_io: PrivateIO | None = None) -> MigrationState:
     try:
         value = json.loads(
-            private_io.read(path) if private_io else _read_regular_file(path)
+            private_io.read(path) if private_io else _read_regular_file(path),
+            object_pairs_hook=unique_record,
         )
-    except (UnicodeError, json.JSONDecodeError) as error:
+    except ValueError as error:
         raise MigrationCoordinatorError(
             "migration restart state is malformed"
         ) from error
@@ -562,7 +563,10 @@ def _load_state(path: Path, *, private_io: PrivateIO | None = None) -> Migration
     }
     if not isinstance(value, dict) or set(value) != expected:
         raise MigrationCoordinatorError("migration restart state is malformed")
-    if value["schema_version"] != MIGRATION_STATE_SCHEMA_VERSION:
+    if (
+        type(value["schema_version"]) is not int
+        or value["schema_version"] != MIGRATION_STATE_SCHEMA_VERSION
+    ):
         raise MigrationCoordinatorError("migration restart state schema is unsupported")
     tool_version = _require_optional_str(value["tool_version"], "tool version")
     baseline = _require_absolute_optional_path(value["baseline"], "baseline")

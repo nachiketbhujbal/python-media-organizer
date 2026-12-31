@@ -1,4 +1,4 @@
-"""Plan or explicitly execute a sequential queue of approved migrations."""
+"""Plan, execute, resume or report on a queue of approved migrations."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from pathlib import Path
 from pymo.logging_config import emit as print
 from pymo.migration.queue_plan import build_queue_plan
 from pymo.migration.queue_recovery import resume_queue
+from pymo.migration.queue_report import build_queue_report, report_lines
 from pymo.migration.queue_run import run_queue
 
 
@@ -44,7 +45,38 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=[],
         help="explicitly retry this job's failed read or preview",
     )
+    report = actions.add_parser(
+        "report",
+        allow_abbrev=False,
+        help="summarize saved job outcomes without running any work",
+    )
+    report.add_argument("manifest", type=Path)
+    report.add_argument(
+        "--json", action="store_true", help="emit path-private queue report schema 1"
+    )
     args = parser.parse_args(argv)
+    if args.action == "report":
+        try:
+            result = build_queue_report(args.manifest)
+            if args.json:
+                sys.stdout.write(json.dumps(result, sort_keys=True, indent=2) + "\n")
+            else:
+                for line in report_lines(result):
+                    print(line)
+            return 0 if result["status"] == "signed-off" else 1
+        except (
+            OSError,
+            ValueError,
+            RuntimeError,
+            TypeError,
+            RecursionError,
+            OverflowError,
+        ):
+            print(
+                "Queue report unavailable. Check declarations, locks and private job records.",
+                file=sys.stderr,
+            )
+            return 2
     if args.action == "resume":
         return resume_queue(
             args.manifest,
