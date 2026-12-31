@@ -537,7 +537,7 @@ reports, concise resume, and separately pre-authorized unattended execution;
 separate retained-in-place from same-filesystem duplicate disposition. Version
 0.7.0 adds cross-filesystem managed quarantine; 0.7.1 adds reviewed
 unattended-policy authoring; 0.7.2 through 0.7.5 build a sequential queue in
-manifest, execution, recovery, and reporting steps; and 0.7.6 through 0.7.8
+manifest, execution, recovery, and reporting steps; 0.7.6 adds read-only collection analysis under ADR 0122, and 0.7.7 through 0.7.9
 measure before enabling bounded intra-collection and cross-collection
 scheduling.
 Version 0.6.0 layers safe automatic advancement over the unchanged one-stage

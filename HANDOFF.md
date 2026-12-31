@@ -259,7 +259,7 @@ ADR 0105 makes version 0.6.9 the final version 0.6 release. ADR 0108 inserts
 reviewed unattended-policy authoring at version 0.7.1: version 0.7.0 remains
 cross-filesystem managed quarantine, and queue planning, execution, recovery,
 reporting, scheduler measurement, and bounded scheduling continue in order
-through version 0.7.8.
+through version 0.7.9 under ADR 0122.
 Version 0.5.7 pluralizes the
 architecture-decision directory as
 `docs/adrs/` without changing runtime or package behavior. Version 0.5.8
@@ -1843,7 +1843,7 @@ cross-filesystem copy, verify, and no-replace publication protocol under ADR
 0110, with release truth in ADR 0111. It never becomes a fallback inside the
 same-filesystem rename contract. Version 0.7.1 delivers reviewed authoring of
 the exact private policy already consumed by unattended execution; queueing and
-scheduling remain later separate version 0.7 units through version 0.7.8.
+scheduling remain later separate version 0.7 units through version 0.7.9 under ADR 0122.
 
 ## Media validation
 

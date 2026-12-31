@@ -810,7 +810,8 @@ manual construction of its private policy from a separately reviewed run. [ADR
 reviewed policy authoring into version 0.7.1 before a queue can depend on those
 policies. ADR 0087 promotes manifest planning through queue reporting and
 measurement before bounded scheduling; ADR 0108 now assigns those units to
-versions 0.7.2 through 0.7.5 and 0.7.6 through 0.7.8 respectively. Rescue
+versions 0.7.2 through 0.7.5 and 0.7.7 through 0.7.9 respectively after ADR 0122
+inserted per-collection analysis in 0.7.6. Rescue
 copying remains separate research.
 
 ADR 0112 implements the retained-in-place authoring path released in v0.7.1;
