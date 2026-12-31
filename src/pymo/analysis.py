@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import stat
 import time
 from collections import Counter, defaultdict
 from collections.abc import Sequence
@@ -198,6 +199,23 @@ def _stable_rows(
     return [row for row in rows if row.entry in after]
 
 
+def _review_identity(tree: TreeDiscovery) -> tuple[Path, int, int] | None:
+    """Match the volume's spelling, including case-insensitive aliases."""
+    canonical = CollectionLayout(tree.root).dups
+    try:
+        expected = canonical.lstat()
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISDIR(expected.st_mode):
+        return None
+    for path in tree.directories + tree.ignored:
+        if path.parent == tree.root:
+            value = path.lstat()
+            if (value.st_dev, value.st_ino) == (expected.st_dev, expected.st_ino):
+                return path, value.st_dev, value.st_ino
+    raise FileChangedError("Cannot establish review directory identity")
+
+
 def analyze(
     root: Path, config: PymoConfig, mode: str, *, show_progress: bool = False
 ) -> dict[str, Any]:
@@ -208,22 +226,28 @@ def analyze(
     clock = time.monotonic()
     tree = discover_tree(root, config)
     issues: Counter[str] = Counter()
+    identity = _review_identity(tree)
     rows = _read(tree, config, mode, issues, show_progress)
-    layout = CollectionLayout(root)
-    eligible = [row for row in rows if not layout.is_in_duplicates(row.entry.path)]
+
+    def in_review(row: Observation) -> bool:
+        return identity is not None and identity[0] in row.entry.path.parents
+
+    eligible = [row for row in rows if not in_review(row)]
     content: dict[Path, str] = {}
     skipped: Counter[str] = Counter()
     if mode == "full":
         versions, _ = _representatives(eligible)
         content, skipped = _content(root, versions, config, show_progress)
     current = discover_tree(root, config)
+    if _review_identity(current) != identity:
+        raise FileChangedError("Review directory changed")
     if load_config(root, config.custom_path) != config:
         raise FileChangedError("Configuration changed")
     rows = _stable_rows(tree, current, rows, issues)
     if skipped["unstable_content"]:
         issues["unstable_content"] += skipped.pop("unstable_content")
-    review = [row for row in rows if layout.is_in_duplicates(row.entry.path)]
-    eligible = [row for row in rows if not layout.is_in_duplicates(row.entry.path)]
+    review = [row for row in rows if in_review(row)]
+    eligible = [row for row in rows if not in_review(row)]
     kinds = ("picture", "video", "audio", "other", "unknown")
     byte_counts = content_counts = None
     if mode != "inventory":

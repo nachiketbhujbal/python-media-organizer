@@ -241,3 +241,31 @@ def test_exact_playback_metadata_variant(tmp_path):
     assert r["duplicates"]["content_only"]["video"] == dict(
         files=1, bytes=min(a.stat().st_size, b.stat().st_size)
     )
+
+
+def test_review_spelling_uses_volume_identity(tmp_path):
+    review = tmp_path / "DUPS"
+    review.mkdir()
+    (review / "a.txt").write_bytes(b"example")
+    (tmp_path / "b.txt").write_bytes(b"example")
+    same = (tmp_path / "dups").exists()
+    r = run(tmp_path)
+    assert r["scope"]["review_excluded_from_duplicates"]["files"] == int(same)
+    assert r["duplicates"]["byte_identical"]["other"]["files"] == int(not same)
+
+
+def test_review_replacement_blocks_report(tmp_path, monkeypatch):
+    root = tmp_path / "collection"
+    review = root / "dups"
+    review.mkdir(parents=True)
+    actual = analysis._read
+
+    def replace(*args):
+        rows = actual(*args)
+        review.rename(tmp_path / "moved")
+        review.mkdir()
+        return rows
+
+    monkeypatch.setattr(analysis, "_read", replace)
+    with pytest.raises(analysis.FileChangedError):
+        analysis.analyze(root, load_config(root), "bytes")
