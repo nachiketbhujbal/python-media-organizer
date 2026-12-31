@@ -37,7 +37,7 @@ must answer an unresolved question. Ordinary development needs no production
 source access. No collection cleanup, baseline mutation, or release is implied
 by this documentation change.
 
-## Version 0.7.5 candidate
+## Version 0.7.5 release
 
 ADR 0120 adds `queue report MANIFEST [--json]`. The CLI calls
 `migration/queue_report.py` for the whole locked snapshot and both renderings.
@@ -45,7 +45,17 @@ ADR 0120 adds `queue report MANIFEST [--json]`. The CLI calls
 recovery. Reports reuse the schema 4 migration projection without media reads,
 execution or state creation. Signed-off, unsigned, stopped, pending and
 not-started rows remain distinct. See `docs/QUEUE_REPORT.md` for schema 1.
-Pause after publication for joint readiness evaluation.
+
+Independent review accepted `9675665f34d93bc23b4ffbc7bbb7327c37ce44e1`
+after QUEUE-REPORT-R01 was corrected. The reviewer passed all 33 focused
+tests. The owner passed 935 tests with no skips and 89 percent
+coverage. PR #79 merged as `23493458985363d2e316e7c14d955ec8a17aff7f`.
+The exact merge passed run `52869637945`. Tag `v0.7.5` points to that merge
+and passed run `52870877351`. ADR 0121 records artifact and installation proof.
+The local command reports `pymo 0.7.5`.
+
+Pause here for joint production-readiness review before additional engineering
+or real collection work. The report describes saved outcomes only.
 
 ## Version 0.7.4 release
 
@@ -78,7 +88,7 @@ PR #77 run `43639082570` passed all platform gates. Protected merge
 Immutable tag `v0.7.4` peels to that merge; tagged run `43640619871` and
 local tagged source/wheel plus installed recovery checks passed. The installed
 command reports `pymo 0.7.4`. ADR 0119 records exact artifacts and publication.
-Version 0.7.5 aggregate synopsis is next, followed by a separate readiness review.
+Version 0.7.5 subsequently added combined queue reports.
 No real collection, retained evidence, protected work or workbook changed.
 
 ## Version 0.7.3 release
@@ -106,9 +116,8 @@ merge `c97380701c6b78424be516b14d3bfbe744304602` passed exact-main run
 `43544525462`; immutable tag `v0.7.3` peels to that merge and passed release
 run `43545313746`. The installed command reports `pymo 0.7.3`. ADR 0117 records
 exact artifacts and installation proof. See `docs/QUEUE_EXECUTION.md`.
-Queue recovery is now released in v0.7.4; the v0.7.5 synopsis and a separate
-production-readiness reassessment remain next. Real collections and the workbook
-remain untouched.
+Queue recovery and reporting subsequently shipped in v0.7.4 and v0.7.5.
+Real collections and the workbook remain untouched.
 
 ## Version 0.7.2 release
 
@@ -1000,9 +1009,9 @@ satisfying coverage and clearly reports a simulated post-finalization verdict.
 Version 0.5.9 promotes reversible extension correction, and version 0.5.11
 promotes guided orchestration over explicit baseline and working-copy state.
 Actionable damaged-media guidance and quarantine remain later work.
-Multi-collection queue planning, sequential execution and explicit recovery are
-released through version 0.7.4. Aggregate reporting and measured scheduling are
-separately promoted roadmap units. General rescue copying, automatic final
+Multi-collection queue planning, sequential execution, explicit recovery and
+aggregate reporting shipped through version 0.7.5. Measured scheduling remains
+a separate roadmap unit. General rescue copying, automatic final
 naming and permanent cleanup remain research requiring their own capacity,
 collision, recovery and evidence policies. Existing organizer collisions are
 already resolved to Finder-style numbered names

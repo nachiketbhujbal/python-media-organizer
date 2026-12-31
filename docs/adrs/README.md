@@ -126,3 +126,4 @@ old one rather than rewriting why the earlier choice was made.
 | [0118](0118-explicit-queue-recovery.md) | Explicit queue recovery |
 | [0119](0119-v0.7.4-release-truth.md) | Version 0.7.4 release truth after publication |
 | [0120](0120-queue-synopsis.md) | Historical queue reports |
+| [0121](0121-v0.7.5-release-truth.md) | Version 0.7.5 release evidence and review pause |

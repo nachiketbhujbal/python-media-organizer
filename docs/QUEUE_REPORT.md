@@ -1,6 +1,6 @@
 # Read a queue report
 
-The v0.7.5 candidate adds a read-only view of the jobs named in one private
+Version 0.7.5 adds a read-only view of the jobs named in one private
 [queue manifest](QUEUE_PLANNING.md). Use the same version of pymo that created
 the policies and saved runs. Keep their original locations and roots available.
 
@@ -8,6 +8,9 @@ the policies and saved runs. Keep their original locations and roots available.
 pymo queue report "/private-plans/queue.json"
 pymo queue report "/private-plans/queue.json" --json
 ```
+
+In version 0.7.5, the help usage line abbreviates the command to
+`pymo report`. Include `queue` as shown above when running it.
 
 Read the first two lines for overall progress, then use the one-based job
 numbers to find the corresponding entries in the manifest. For example, if

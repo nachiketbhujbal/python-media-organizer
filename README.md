@@ -103,12 +103,11 @@ The release and installation evidence is recorded in [ADR 0111](docs/adrs/0111-v
 
 ## Migration readiness
 
-The sequence through v0.7.5 has delivered cross-filesystem retention and
-reviewed policy authoring. Version 0.7.2 adds read-only queue planning;
-version 0.7.3 adds sequential execution. Version 0.7.4 adds explicit recovery;
-the v0.7.5 candidate adds combined reporting.
-Completing the sequence is a production-readiness
-reassessment point, not permission to clear source storage. Follow the [readiness checklist](docs/MIGRATION.md#production-readiness-checklist)
+Versions 0.7.0 through 0.7.5 deliver cross-filesystem retention, reviewed
+policy authoring, queue planning, sequential execution, explicit recovery
+and combined reporting. [ADR 0121](docs/adrs/0121-v0.7.5-release-truth.md)
+records the release checks. Production use still requires a separate review.
+Follow the [readiness checklist](docs/MIGRATION.md#production-readiness-checklist)
 for peak space, byte-distinct metadata variants, protected baselines, initial
 copying, fresh preservation checks, and operator-managed cleanup. Further
 routine pilots and later concurrency features are not prerequisites.
@@ -514,7 +513,7 @@ See [queue recovery](docs/QUEUE_RECOVERY.md) for the recovery and skip limits.
 
 ### Check every job in a queue
 
-The v0.7.5 candidate adds a historical report over the same private manifest.
+Version 0.7.5 adds a historical report over the same private manifest.
 
 ```bash
 pymo queue report "/private-plans/queue.json"
