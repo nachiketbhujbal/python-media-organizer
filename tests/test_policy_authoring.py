@@ -353,11 +353,15 @@ def test_incomplete_plan_never_publishes(tmp_path: Path, unsafe: str) -> None:
     assert str(working) not in result.stdout + result.stderr
 
 
-def test_animated_gif_policy_preserves_bytes_and_previews_without_writes(tmp_path):
+@pytest.mark.parametrize("suffixes", [(".gif", ".gif"), (".HEIC", ".GIF")])
+def test_animated_gif_policy_preserves_bytes_and_previews_without_writes(
+    tmp_path, suffixes
+):
     baseline, working = collection_pair(tmp_path)
     for i in range(2):
         Image.new("RGB", (3, 3), "red").save(
-            baseline / f"{i}.gif",
+            baseline / f"{i}{suffixes[i]}",
+            format="GIF",
             save_all=True,
             append_images=[Image.new("RGB", (3, 3), "green")],
             duration=40,
@@ -384,7 +388,7 @@ def test_animated_gif_policy_preserves_bytes_and_previews_without_writes(tmp_pat
     assert snapshot(baseline) == before[0]
     assert len(list((working / "dups" / "pics").glob("*.gif"))) == 1
     assert sorted(p.read_bytes() for p in working.rglob("*.gif")) == sorted(
-        p.read_bytes() for p in baseline.glob("*.gif")
+        p.read_bytes() for p in baseline.iterdir()
     )
 
 

@@ -183,7 +183,7 @@ def test_collection_configuration_cannot_redefine_extension_correction_policy(
     )
 
     with pytest.raises(
-        ConfigError, match=r"unknown top-level key.*extension_correction"
+        ConfigError, match=r"unknown extension_correction key.*image_formats"
     ):
         load_config(tmp_path)
 
@@ -287,3 +287,13 @@ def test_ignored_messages_are_private_by_default_and_relative_when_requested(
         "  pics/Thumbs.db",
         "  vids/.DS_Store",
     )
+
+
+@pytest.mark.parametrize("invalid", ["1", '"true"', "[]", "{}"])
+def test_extension_preservation_requires_boolean(tmp_path, invalid):
+    assert not load_config(tmp_path).extension_correction.preserve_valid_extensions
+    CollectionLayout(tmp_path).config.write_text(
+        f"version = 1\n[extension_correction]\npreserve_valid_extensions = {invalid}\n"
+    )
+    with pytest.raises(ConfigError, match="preserve_valid_extensions"):
+        load_config(tmp_path)

@@ -56,17 +56,31 @@ def test_recognized_container_without_decoder_is_unassessed(
     ]
 
 
-def test_protected_names_and_valid_synonyms_survive_correction(tmp_path, run_script):
+def test_protected_jpegs_correct_even_when_aliases_preserved(tmp_path, run_script):
     paths = [tmp_path / ("photo" + ext) for ext in (".HEIC", ".heif", ".jpe", ".JFIF")]
-    for path in paths:
-        Image.new("RGB", (2, 2), "blue").save(path, "JPEG")
+    for i, path in enumerate(paths):
+        Image.new("RGB", (2, 2), (i * 50, 0, 0)).save(path, "JPEG")
     before = [p.read_bytes() for p in paths]
-    result = run_script("correct_extensions.py", tmp_path, "--apply")
+    result = run_script(
+        "correct_extensions.py", tmp_path, "--preserve-valid-extensions", "--apply"
+    )
     assert result.returncode == 0, result.stdout + result.stderr
-    assert before == [p.read_bytes() for p in paths]
-    assert not action_log_path(tmp_path).exists()
-    for path in paths[2:]:
+    assert (
+        "Corrected 2 media extension(s) and normalized 0 valid extension(s)."
+        in result.stdout
+    )
+    assert (tmp_path / "photo.jpg").read_bytes() == before[0]
+    assert (tmp_path / "photo (1).jpg").read_bytes() == before[1]
+    assert not any(path.exists() for path in paths[:2])
+    assert action_log_path(tmp_path).exists()
+    for path, payload in zip(paths[2:], before[2:], strict=True):
+        assert path.read_bytes() == payload
         assert not picture(path).findings
+    assert (
+        run_script("correct_extensions.py", tmp_path, "--undo", "--apply").returncode
+        == 0
+    )
+    assert [p.read_bytes() for p in paths] == before
 
 
 def test_image_scope_reconciles_synonyms_exclusions_and_skips(tmp_path, run_script):

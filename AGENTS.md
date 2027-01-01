@@ -51,7 +51,8 @@ never duplicate the version in source or static project metadata.
 - Keep packaged ignore defaults active for every forward command. Ignored paths
   are never moved, renamed, fingerprinted, deleted, or action-logged.
 - A collection `.pymo.toml` or explicit `--config` may only extend packaged
-  list defaults; the validated video timeout may override its packaged value.
+  list defaults. Allow the validated video timeout override and the boolean
+  extension preservation preference. Keep correction mappings packaged-only.
   Reject malformed or unsafe configuration before mutation. Undo is driven by
   recorded actions and remains independent of current configuration.
 - Treat `.pymo.sqlite3` as derived, disposable cache data, never as the
@@ -134,7 +135,11 @@ never duplicate the version in source or static project metadata.
 - `correct-extensions` must use fresh collection-anchored descriptor evidence,
   never cached validation, fully decode every image frame, and use only
   packaged canonical/synonym policy with exact mapped-or-protected coverage.
-  Keep meaningful non-media signatures, valid synonyms, TIFF-derived image
+  Default to canonical lowercase spellings. The preservation option keeps
+  valid alternatives and capitalization. Only a matching JPEG or GIF signature
+  and fresh complete decode may override HEIC or HEIF name protection.
+  Require the exact directory spelling for case-only changes and undo.
+  Keep meaningful non-media signatures, TIFF-derived image
   containers, shared or audio-capable video families, raw elementary streams,
   weak probes, unsupported formats, corrupt inputs, and custom extensions
   untouched. Protect `dups`, preview by default, hash every planned source from
@@ -540,7 +545,8 @@ unattended-policy authoring; 0.7.2 through 0.7.5 build a sequential queue in
 manifest, execution, recovery, and reporting steps. Version 0.7.6 adds
 read-only collection analysis under ADR 0122. ADR 0125 assigns still-image
 coverage to 0.7.7 and GIF coverage to 0.7.8. ADR 0130 assigns CI
-reliability to 0.7.9 and protected extension correction to 0.7.10.
+reliability to 0.7.9. ADR 0133 defines canonical spellings and verified
+protected extension correction in 0.7.10.
 Version 0.8 measures before
 enabling bounded intra-collection and cross-collection scheduling.
 Version 0.6.0 layers safe automatic advancement over the unchanged one-stage

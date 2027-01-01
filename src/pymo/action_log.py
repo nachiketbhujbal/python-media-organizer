@@ -22,7 +22,12 @@ from typing import TextIO, cast
 
 from pymo.collection import CollectionLayout
 from pymo.discovery import walk_complete, walk_entry_kind_complete
-from pymo.file_safety import FileChangedError, FileState
+from pymo.file_safety import (
+    FileChangedError,
+    FileState,
+    sole_suffix_spelling,
+    suffix_case_change,
+)
 from pymo.quarantine_copy_record import CopyBinding, copy_operations
 
 # This constant identifies the current on-disk journal schema and must remain
@@ -1123,9 +1128,21 @@ class ActionLog:
                 raise ActionConflict(
                     f"source file is missing or changed: {action.before}"
                 )
-            if os.path.lexists(after):
+            case_rename = (
+                action.operation == ActionOperation.RENAME
+                and suffix_case_change(before, after)
+            )
+            if os.path.lexists(after) and not (
+                case_rename and sole_suffix_spelling(before, after)
+            ):
                 raise ActionConflict(f"destination is occupied: {action.after}")
             self._move_file_without_overwrite(before, after, action.identity)
+            if (
+                case_rename
+                and os.path.lexists(before)
+                and not sole_suffix_spelling(after, before)
+            ):
+                raise ActionConflict("extension spelling was not changed as planned")
             return
         if action.operation == ActionOperation.CREATE_DIRECTORY:
             assert after is not None
@@ -1167,6 +1184,16 @@ class ActionLog:
             after_matches = self._identity_matches(after, action.identity)
             before_exists = os.path.lexists(before)
             after_exists = os.path.lexists(after)
+            if (
+                action.operation == ActionOperation.RENAME
+                and before_matches
+                and after_matches
+                and suffix_case_change(before, after)
+            ):
+                if sole_suffix_spelling(after, before):
+                    return "applied"
+                if sole_suffix_spelling(before, after):
+                    return "unapplied"
             if before_matches and not after_exists:
                 return "unapplied"
             if not before_exists and after_matches:

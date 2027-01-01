@@ -138,3 +138,4 @@ old one rather than rewriting why the earlier choice was made.
 | [0130](0130-ci-efficiency.md) | Hosted CI timing, fixtures and real cross-filesystem checks |
 | [0131](0131-v0.7.9-release-truth.md) | Version 0.7.9 release, CI timings and installation |
 | [0132](0132-ci-research-priorities.md) | Priorities and criteria for revisiting test performance |
+| [0133](0133-canonical-extensions.md) | Canonical extensions and verified protected-name correction |

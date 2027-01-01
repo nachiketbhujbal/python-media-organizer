@@ -361,3 +361,46 @@ def test_malformed_action_lifecycle_fails_closed(
 
     with pytest.raises(ActionLogError, match=message):
         ActionLog(tmp_path).plan_undo("organize_media")
+
+
+@pytest.mark.parametrize("moved", [False, True])
+def test_case_only_interruption_recovers_exact_spelling(tmp_path, moved):
+    source = tmp_path / "photo.JPG"
+    target = tmp_path / "photo.jpg"
+    source.write_bytes(b"unchanged")
+    log = ActionLog(tmp_path)
+    action = Action.for_file(tmp_path, source, target, "RENAME")
+    with pytest.raises(KeyboardInterrupt):
+        with log.transaction("correct_extensions") as transaction:
+            transaction.plan(action)
+            if moved:
+                log._execute_action(action)
+            raise KeyboardInterrupt
+    before = log.path.read_bytes()
+    plan = log.plan_undo("correct_extensions")
+    assert len(plan.actions) == int(moved)
+    assert log.path.read_bytes() == before
+    assert log.apply_undo("correct_extensions").action_count == int(moved)
+    names = {p.name for p in tmp_path.iterdir()}
+    assert source.name in names and target.name not in names
+    assert source.read_bytes() == b"unchanged" and log.path.read_bytes().startswith(
+        before
+    )
+
+
+def test_case_only_undo_refuses_unexpected_spelling_or_occupied_name(tmp_path):
+    source = tmp_path / "photo.JPG"
+    target = tmp_path / "photo.jpg"
+    source.write_bytes(b"media")
+    log = ActionLog(tmp_path)
+    with log.transaction("correct_extensions") as transaction:
+        transaction.perform(Action.for_file(tmp_path, source, target, "RENAME"))
+        transaction.commit()
+    if source.exists():
+        target.rename(tmp_path / "photo.Jpg")
+    else:
+        source.write_bytes(b"media")
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    with pytest.raises(ActionConflict):
+        log.apply_undo("correct_extensions")
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before

@@ -454,7 +454,15 @@ pymo --log-file "/path/to/private-logs/07-extension-apply.log" \
 Review the complete preview first. The command will change names only from
 fresh descriptor-pinned, confident, unambiguous packaged content evidence,
 will change no file bytes, and will journal collision-safe reversible renames.
-Valid synonyms, shared container families, weak probes, unsupported or corrupt
+Verified extensions default to canonical lowercase spellings. To preserve
+valid aliases and capitalization, pass `--preserve-valid-extensions` to
+both standalone commands. For a coordinated migration set
+`preserve_valid_extensions = true` under `[extension_correction]` in the
+working configuration before planning. False extensions are still corrected.
+HEIC and HEIF names require matching JPEG or GIF signature and complete
+decode. The human preview distinguishes normalization from correction.
+Migration reports count all files changed by this stage together.
+Shared container families, weak probes, unsupported or corrupt
 media, meaningful non-media content, and custom extensions remain untouched.
 TIFF-derived image and camera-raw identities, audio-capable video families, and
 raw MPEG elementary streams are explicitly non-authoritative. Mapped images

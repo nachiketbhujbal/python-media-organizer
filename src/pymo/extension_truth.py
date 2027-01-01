@@ -24,6 +24,16 @@ class VideoContainerEvidence:
     probe_score: int
 
 
+def protected_image_signature(descriptor: int) -> str | None:
+    """Identify only the two reviewed candidates for a protected HEIF name."""
+    header = os.pread(descriptor, 6, 0)
+    if header.startswith(b"\xff\xd8\xff"):
+        return "JPEG"
+    if header in {b"GIF87a", b"GIF89a"}:
+        return "GIF"
+    return None
+
+
 def inspect_image_format(descriptor: int) -> str:
     """Return one fully decoded Pillow format from a stable descriptor."""
 

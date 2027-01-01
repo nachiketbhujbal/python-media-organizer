@@ -61,6 +61,7 @@ class ValidationConfig:
 
 @dataclass(frozen=True)
 class ExtensionCorrectionConfig:
+    preserve_valid_extensions: bool
     image_formats: Mapping[str, tuple[str, ...]]
     video_families: Mapping[str, tuple[str, ...]]
     protected_source_extensions: frozenset[str]
@@ -129,6 +130,7 @@ class _ConfigLayer:
     image_duplicate_extensions: tuple[str, ...] = ()
     decode_timeout_seconds: int | None = None
     container_families: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    preserve_valid_extensions: bool | None = None
     correction_image_formats: tuple[tuple[str, tuple[str, ...]], ...] = ()
     correction_video_families: tuple[tuple[str, tuple[str, ...]], ...] = ()
     correction_protected_image_extensions: tuple[str, ...] = ()
@@ -359,9 +361,10 @@ def _parse(
         "image_duplicates",
         "video_duplicates",
         "performance",
+        "extension_correction",
     }
     if packaged_policy:
-        sections.update({"validation", "extension_correction"})
+        sections.add("validation")
     unknown = set(document).difference(sections)
     if unknown:
         names = ", ".join(sorted(unknown))
@@ -403,16 +406,26 @@ def _parse(
     extension_correction = _table(
         document,
         "extension_correction",
-        frozenset(
-            {
-                "image_formats",
-                "video_families",
-                "protected_image_extensions",
-                "protected_video_families",
-            }
+        frozenset({"preserve_valid_extensions"})
+        | (
+            frozenset(
+                {
+                    "image_formats",
+                    "video_families",
+                    "protected_image_extensions",
+                    "protected_video_families",
+                }
+            )
+            if packaged_policy
+            else frozenset()
         ),
         source,
     )
+    preserve = extension_correction.get("preserve_valid_extensions")
+    if preserve is not None and not isinstance(preserve, bool):
+        raise ConfigError(
+            f"{source}: extension_correction.preserve_valid_extensions must be a boolean"
+        )
     performance = _table(
         document,
         "performance",
@@ -526,6 +539,7 @@ def _parse(
             "validation.container_families",
             source,
         ),
+        preserve_valid_extensions=preserve,
         correction_image_formats=_extension_correction_map(
             extension_correction.get("image_formats"),
             "extension_correction.image_formats",
@@ -594,6 +608,8 @@ def _coverage_error(label: str, actual: set[str], expected: set[str]) -> ConfigE
 
 
 def _validate_extension_correction(defaults: _ConfigLayer) -> None:
+    if defaults.preserve_valid_extensions is None:
+        raise ConfigError("packaged defaults: preserve_valid_extensions is required")
     if not defaults.correction_image_formats:
         raise ConfigError(
             "packaged defaults: extension_correction.image_formats is required"
@@ -848,6 +864,11 @@ def load_config(root: Path, explicit_path: Path | None = None) -> PymoConfig:
             )
         ),
         extension_correction=ExtensionCorrectionConfig(
+            preserve_valid_extensions=(
+                custom.preserve_valid_extensions
+                if custom.preserve_valid_extensions is not None
+                else bool(defaults.preserve_valid_extensions)
+            ),
             image_formats=MappingProxyType(
                 {
                     format_name: extensions

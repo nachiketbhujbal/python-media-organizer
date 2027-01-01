@@ -618,7 +618,7 @@ Version 0.5.9 implements those constraints through fresh stable-descriptor Pillo
 verification plus full frame decoding, extensionless ffprobe evidence, immutable packaged
 canonical/synonym maps with exact mapped-or-protected coverage, dry-run/apply/undo, a distinct
 journal tool ID carrying ordinary rename actions, existing collision naming, and stable target
-rehashing. Valid synonyms remain unchanged. TIFF-derived and camera-raw images, shared
+rehashing. Version 0.5.9 preserved valid synonyms. TIFF-derived and camera-raw images, shared
 MOV/MP4/3GP and Matroska/WebM demuxer families, audio-capable ASF/Ogg/RealMedia families, raw MPEG
 elementary streams, weak probes, unsupported or corrupt media, meaningful non-media content, and
 custom classification extensions have no correction authority. Extensionless conclusive media may
@@ -945,8 +945,17 @@ decoder evidence. Synthetic cases include JPEG data with a HEIF suffix,
 truncated JPEGs, distinct encodings with equal pixels and unavailable decoder
 registration. A locally generated HEIC color tile also exercised the missing
 decoder path. A generic HEIF container signature establishes no claim about
-its frames. Native HEIF decoding and expanding protected suffix correction
-require separate evidence.
+its frames. [ADR 0133](adrs/0133-canonical-extensions.md) requires a JPEG
+or GIF signature and full matching decode before correcting either protected
+suffix. Native HEIF decoding remains separate.
+
+A synthetic APFS comparison exercised case-sensitive and case-insensitive
+volumes. The existing atomic no-replace primitive changed a single suffix
+spelling on both. On the insensitive volume both path lookups continued to
+succeed after the rename. Directory spelling distinguished the applied and
+unapplied states. Interruption tests on either side of the rename restored
+the exact original name. A second entry must remain a collision even when
+two names point at the same inode.
 
 ## GIF playback
 

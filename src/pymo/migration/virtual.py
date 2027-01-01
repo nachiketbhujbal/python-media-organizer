@@ -18,7 +18,7 @@ from pymo.cache.hashes import sha256_descriptor
 from pymo.classification import Classifier
 from pymo.collection import CollectionLayout
 from pymo.config import PymoConfig
-from pymo.file_safety import open_stable_file
+from pymo.file_safety import open_stable_file, suffix_case_change
 from pymo.migration.inventory import (
     HashedEntry,
     TreeInventory,
@@ -240,11 +240,12 @@ class VirtualCollection:
             directories.add(path)
             occupied.add(str(path).casefold())
         for source, target in pairs:
-            if str(
-                target
-            ).casefold() in occupied or target.parent not in directories | {
-                self.tree.root
-            }:
+            # Capture rejects all folded collisions. A case-only suffix
+            # change occupies its own source slot and no other entry.
+            if (
+                str(target).casefold() in occupied
+                and not suffix_case_change(source, target)
+            ) or target.parent not in directories | {self.tree.root}:
                 raise PolicyPlanningError("planned target is occupied or unsafe")
             if self.config.ignores_file(target, self.tree.root):
                 raise PolicyPlanningError(

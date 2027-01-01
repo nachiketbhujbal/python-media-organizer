@@ -35,7 +35,7 @@ Defer an unproven optimization without delaying an independent fix.
 | 0.7.7 (released) | HEIC, HEIF and JPEG variants | Distinguish unsupported HEIF, JPEGs with misleading names and supported JFIF. Review protected-name policy separately before expanding automatic corrections. |
 | 0.7.8 (released) | GIF | Validate every frame, compare timing, disposal and loops and preserve unsupported cases for review. |
 | 0.7.9 (released) | Hosted CI reliability | Bound setup, measure expensive tests, reuse safe fixtures and require both real cross-filesystem tests on all platforms. |
-| 0.7.10 | Protected extension correction | Can verified JPEG and GIF files under HEIC or HEIF names safely receive their canonical suffixes? Require signature and complete decode agreement, preview, collision handling and exact undo. Keep genuine or ambiguous containers unchanged. |
+| 0.7.10 | Canonical extensions | Normalize verified spellings by default, allow preservation of valid aliases and correct only proven JPEG and GIF under HEIC or HEIF names. Verify exact undo. |
 
 For image comparisons reconcile inventory, eligible, compared, excluded and
 skipped counts. Keep complete byte evidence usable when decoded comparison
@@ -43,7 +43,7 @@ is partial. Preserve originals and require fresh evidence for corrections.
 
 The [0.7.7 implementation](adrs/0126-still-image-coverage.md) covers
 misleading names, supported JPEG synonyms, missing decoder support and
-damaged files. Protected suffix correction remains a separate decision.
+damaged files. [ADR 0133](adrs/0133-canonical-extensions.md) defines the narrow correction exception.
 
 #### 0.8.x — Performance and resource use
 
@@ -369,7 +369,7 @@ reviewed unattended-policy authoring before queue orchestration.
 | 0.7.7 | [Still-image coverage](adrs/0126-still-image-coverage.md) | Distinguish HEIC/HEIF, misleading names, supported JPEG variants and decoder limitations. Reconcile comparison coverage. [Release evidence](adrs/0127-v0.7.7-release-truth.md). | Released |
 | 0.7.8 | [GIF playback](adrs/0128-gif-playback.md) | Validate and compare complete animations, test GIF name correction and preserve unsupported inputs. [Release evidence](adrs/0129-v0.7.8-release-truth.md). | Released |
 | 0.7.9 | [Hosted CI reliability](adrs/0130-ci-efficiency.md) | Improve setup, share test fixtures and enforce cross-filesystem coverage. [Release evidence](adrs/0131-v0.7.9-release-truth.md). | Released |
-| 0.7.10 | Protected name policy | Narrowly allow reversible JPEG and GIF corrections with fresh evidence. | Planned |
+| 0.7.10 | [Canonical extensions](adrs/0133-canonical-extensions.md) | Normalize mapped spellings and support verified JPEG and GIF corrections under protected names. | In progress |
 
 The [release map](#release-map) continues with performance in 0.8.x.
 

@@ -4,7 +4,13 @@ All notable changes to `python-media-organizer` will be recorded here.
 
 ## Unreleased
 
-No pending changes.
+- Default to verified canonical lowercase extensions. Report corrections and
+  normalizations separately. Use `--preserve-valid-extensions` or the matching
+  configuration preference to keep valid aliases and capitalization.
+- Correct JPEG and GIF data under HEIC or HEIF names only with matching
+  signature and full decode. Preserve actual HEIF containers. Verify exact
+  spelling on case-insensitive volumes through apply, recovery and undo.
+  See [ADR 0133](adrs/0133-canonical-extensions.md).
 
 ## 0.7.9 - 2027-01-01
 

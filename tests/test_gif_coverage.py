@@ -227,3 +227,15 @@ def test_transparent_partial_frames_are_composited(tmp_path):
     assert baseline == render(b"two")
     last.putpixel((5, 3), (0, 0, 0, 0))
     assert baseline != render(b"two")
+
+
+def test_protected_animation_needs_every_frame_and_trailer(tmp_path, run_script):
+    payload = animation(duration=[10, 30, 60], loop=0)
+    (tmp_path / "clip.HEIF").write_bytes(payload)
+    damaged = tmp_path / "bad.heic"
+    damaged.write_bytes(payload[:-1])
+    result = run_script("correct_extensions.py", tmp_path, "--apply")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "could not be inspected conclusively" in result.stdout
+    assert (tmp_path / "clip.gif").read_bytes() == payload
+    assert damaged.read_bytes() == payload[:-1] and not (tmp_path / "bad.gif").exists()

@@ -113,3 +113,30 @@ def open_stable_file(
             os.close(file_descriptor)
         if parent_descriptor is not None:
             os.close(parent_descriptor)
+
+
+def suffix_case_change(source: Path, target: Path) -> bool:
+    """Only the ASCII extension spelling may differ, in the same directory."""
+    return (
+        source != target
+        and source.suffix.isascii()
+        and target.suffix.isascii()
+        and source.suffix.lower() == target.suffix.lower()
+        and source.with_suffix(target.suffix) == target
+    )
+
+
+def sole_suffix_spelling(present: Path, alias: Path) -> bool:
+    """Distinguish a single case-insensitive entry from two real names.
+
+    Only consult this when both spellings resolve. Even identical hard links
+    are separate occupied entries. Atomic no-replace still guards the move.
+    """
+    if not suffix_case_change(present, alias):
+        return False
+    actual = present.lstat()
+    other = alias.lstat()
+    if not stat.S_ISREG(actual.st_mode) or not os.path.samestat(actual, other):
+        return False
+    names = os.listdir(present.parent)
+    return present.name in names and alias.name not in names
