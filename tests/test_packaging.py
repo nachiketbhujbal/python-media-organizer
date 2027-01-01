@@ -28,3 +28,26 @@ def test_packaged_default_configuration_is_available() -> None:
     default_config = importlib.resources.files("pymo").joinpath("default_config.toml")
 
     assert default_config.is_file()
+
+
+def test_source_distribution_selects_only_public_project_roots() -> None:
+    with (PROJECT_ROOT / "pyproject.toml").open("rb") as project_file:
+        configuration = tomllib.load(project_file)
+    patterns = configuration["tool"]["hatch"]["build"]["targets"]["sdist"]["include"]
+    assert "/src/pymo/**/*.py" in patterns
+    assert "/src/pymo/default_config.toml" in patterns
+    for pattern in patterns:
+        assert pattern.startswith("/")
+        root = pattern[1:].split("/", 1)[0]
+        assert root in {
+            ".github",
+            ".pre-commit-config.yaml",
+            "CLAUDE.md",
+            "LICENSE",
+            "README.md",
+            "SECURITY.md",
+            "docs",
+            "pyproject.toml",
+            "src",
+            "tests",
+        }

@@ -128,6 +128,15 @@ def test_truncated_type_box_is_not_credible_format_evidence(tmp_path):
     assert [f.code for f in picture(path).findings] == ["invalid_image"]
 
 
+@pytest.mark.parametrize("full", [False, True])
+def test_heif_type_box_cannot_downgrade_a_failed_jpeg(tmp_path, full):
+    path = tmp_path / "broken.jpg"
+    path.write_bytes(b"\x00\x00\x00\x18ftypheic\0\0\0\0mif1heic")
+    assert [(f.code, f.severity) for f in picture(path, full=full).findings] == [
+        ("invalid_image", "error")
+    ]
+
+
 def test_decoder_failure_is_not_downgraded_when_registered(tmp_path, monkeypatch):
     path = tmp_path / "broken.heic"
     path.write_bytes(b"\x00\x00\x00\x18ftypheic\0\0\0\0mif1heic")

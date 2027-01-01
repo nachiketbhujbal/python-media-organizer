@@ -421,9 +421,11 @@ def validate_image(
                 except UnidentifiedImageError:
                     # Only a recognized container and an unavailable decoder
                     # justify this warning. Never hide a failed JPEG decode.
-                    if not {".heic", ".heif"}.intersection(
-                        supported_extensions
-                    ) and _heif_container(descriptor):
+                    if (
+                        heif_name
+                        and not {".heic", ".heif"}.intersection(supported_extensions)
+                        and _heif_container(descriptor)
+                    ):
                         findings.append(_unsupported_image(candidate))
                         return _validation_result(
                             candidate, findings, byte_sha256=byte_sha256
