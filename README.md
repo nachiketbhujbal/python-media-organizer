@@ -123,6 +123,9 @@ Version 0.7.8 adds [complete GIF checks](docs/adrs/0128-gif-playback.md).
 [ADR 0129](docs/adrs/0129-v0.7.8-release-truth.md) records the 0.7.8 release.
 [ADR 0134](docs/adrs/0134-v0.7.10-release-truth.md) records the 0.7.10
 canonical extension release and verification on both APFS formats.
+Version 0.8.0 adds [synthetic benchmarks](docs/BENCHMARKS.md) to the
+source distribution. [ADR 0136](docs/adrs/0136-v0.8.0-release-truth.md)
+records release verification.
 Review one collection at a time before live use.
 Follow the [readiness checklist](docs/MIGRATION.md#production-readiness-checklist)
 for peak space, byte-distinct metadata variants, protected baselines, initial

@@ -8,8 +8,9 @@ ledger, while the changelog and handoff hold the detailed shipped behavior.
 
 ## Release map
 
-**Released through 0.7.10. Next up is 0.8.0.** The [benchmark suite](BENCHMARKS.md)
-opens the performance line with synthetic measurements. [ADR 0130](adrs/0130-ci-efficiency.md) updates the timing. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
+**Released through 0.8.0.** Review the [synthetic results](RESEARCH.md#080-synthetic-measurements)
+before moving to the proposed 0.8.1 single-worker optimization.
+[ADR 0130](adrs/0130-ci-efficiency.md) updates the timing. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
 sets the broader sequence. [ADR 0124](adrs/0124-exact-video-performance-direction.md)
 sets the requirements for optimized hashing and configurable workers.
 Later patches may move as evidence changes.
@@ -49,7 +50,7 @@ damaged files. [ADR 0133](adrs/0133-canonical-extensions.md) defines the narrow 
 
 | Slot | Focus | Acceptance question |
 | --- | --- | --- |
-| 0.8.0 | Reproducible benchmarks | Separate decode, hash, audio, cache and storage costs. Reproduce the [synthetic comparison](RESEARCH.md#exact-video-fingerprinting-experiment) and extend it to sustained workloads. |
+| 0.8.0 (released) | [Reproducible benchmarks](BENCHMARKS.md) | Measure generated clips, hash controls, worker scaling, cache behavior and planning. |
 | 0.8.1 | Optimized SHA-256 | Match reference timing, frame and audio data, group decisions and failure behavior with one worker. |
 | 0.8.2 | Configurable parallel fingerprinting | Combine the optimized path with bounded independent workers. Keep a serial fallback, coordinated cache publication and deterministic actions. |
 | 0.8.3 | Adaptive limits | Measure how native threads, memory, thermal pressure and shared devices affect safe worker selection. Preserve manual limits. |

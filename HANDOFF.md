@@ -27,13 +27,14 @@ absence, and they must not claim whole-device recovery.
 
 ## Current engineering direction
 
-Version 0.7.10 is released and installed.
-[ADR 0134](docs/adrs/0134-v0.7.10-release-truth.md) records the APFS checks,
-1,030 tests on each platform and the tagged distributions. The 0.8.0 candidate adds
-[synthetic benchmarks](docs/BENCHMARKS.md) under
-[ADR 0135](docs/adrs/0135-synthetic-video-benchmarks.md). No production
-command uses the experiment. Review synthetic evidence before considering
-any other inputs.
+Version 0.8.0 is released and installed.
+[ADR 0136](docs/adrs/0136-v0.8.0-release-truth.md) records 1,058 tests on
+each platform and tagged distribution checks. [ADR 0135](docs/adrs/0135-synthetic-video-benchmarks.md)
+defines the [synthetic benchmark](docs/BENCHMARKS.md). Production code,
+fingerprint semantics and cache defaults remain unchanged. Pause for
+review of [synthetic measurements](docs/RESEARCH.md#080-synthetic-measurements)
+before any other inputs. The proposed 0.8.1 work is single-worker hashing.
+Worker limits remain undecided.
 
 Version 0.7.10 implements [ADR 0133](docs/adrs/0133-canonical-extensions.md).
 Canonical lowercase extensions are the default for verified mapped formats.

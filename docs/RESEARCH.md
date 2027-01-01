@@ -1128,6 +1128,79 @@ harnesses separate. Use a quiet machine for the reported worker comparison
 and retain the spread across rounds. Do not use throughput alone to choose
 a production limit.
 
+### 0.8.0 synthetic measurements
+
+**2027-01-01 · Apple M1 · eight cores · Python 3.11.5 · FFmpeg and
+ffprobe 9.0.1 · OpenSSL 3.6.3 · local temporary storage**
+
+Ran [the four suites](BENCHMARKS.md) sequentially after the full local
+test job. Excluded exploratory trials that overlapped other work. Source
+commit `a0e906a70d99e3b942b627026e5016b0b2f4fa95` matched the merged tree.
+The editable build still reported the earlier development metadata for
+`1e6329b`. Production source was byte-identical to 0.7.10. The code
+under measurement came from the clean checkout. Verify distribution
+versions separately.
+
+#### Same bytes without decoding
+
+For 120 reads of a single synthetic 1080p RGBA packet (995,328,000 bytes
+per pass), median wall times across three rounds were 0.153 s for local
+reads, 0.587 s for reads plus hashlib, 0.330 s for FFmpeg packet copy
+through a drained pipe and 3.118 s for FFmpeg framehash. Both SHA-256
+paths matched the known packet in every comparison. This gap persists
+without decoding. It includes process and I/O differences and cannot
+establish which CPU instructions were used.
+
+#### Complete fingerprints
+
+Each cell gives the median seconds per job and range over three batches
+of twelve on the four-second H.264 fixture. Speed is relative to the
+single-worker reference. All 432 jobs matched the playback reference.
+The 216 streaming jobs also matched all 25,920 individual frame records.
+
+| Workers | Reference seconds | Streaming seconds | Streaming throughput gain |
+| ---: | ---: | ---: | ---: |
+| 1 | 3.1330 (3.1261–3.1481) | 0.8879 (0.8742–0.9158) | 3.53× |
+| 2 | 1.6437 (1.6393–1.6547) | 0.5645 (0.5531–0.5713) | 5.55× |
+| 3 | 1.1598 (1.1584–1.2024) | 0.4896 (0.4866–0.4912) | 6.40× |
+| 4 | 0.9473 (0.9448–0.9505) | 0.4998 (0.4983–0.5040) | 6.27× |
+| 6 | 0.7907 (0.7904–0.8122) | 0.5680 (0.5409–0.5810) | 5.52× |
+| 8 | 0.8279 (0.8139–0.8325) | 0.5540 (0.5432–0.5896) | 5.66× |
+
+The one-worker control medians were 0.136 s for decode, 0.394 s including
+RGBA pipe transport, 3.083 s for the reference video signature, 0.826 s
+for streaming, 0.043 s for audio and 0.0016 s to read and hash the
+encoded file. The timings overlap. At three and four streaming workers
+the median wall batches used 27.00 and 28.98 CPU seconds respectively.
+The small throughput difference favors testing both counts. More workers
+did not help. The eight-worker batch also has a partial final wave.
+The original exploratory 7.33× result did not repeat in this run. The
+implementations and trial designs differ. The cause of that difference
+remains open.
+
+For the seven-input matrix (18,377 frames per pass) wall times were
+22.97 s and 10.84 s for the one- and four-worker reference, 6.35 s and
+4.70 s for streaming. The four-worker combination reached 4.88× on this
+single mixed batch. Both streaming passes matched every frame, timing,
+audio and final fingerprint check. Only the short scaling fixture has
+three rounds. Most frames in the matrix come from a low-resolution input.
+
+Real duplicate previews on the small synthetic fixture took 0.500 s
+cold, 0.241 s warm and 0.375 s after adding a different audio track in
+a fourth file. New fingerprint counts were 2, 0 and 1. Reuse counts were
+0, 2 and 2. All four planner comparisons agreed on the same group,
+keeper and two moves. No moves were applied.
+
+#### Next evidence
+
+Keep the fixture-specific harness. Consider [pytest-benchmark saved
+comparisons](https://pytest-benchmark.readthedocs.io/en/latest/comparing.html)
+for future repeatable microbenchmarks if useful. No new dependency or
+timing gate is required. Before selecting a default, repeat mixed loads,
+check partially decodable inputs and measure concurrent process memory,
+native threads, heat and storage contention. Report performance on other
+hardware separately. These results do not predict whole migrations.
+
 ## Archive intake and lossless storage
 
 **Exploratory only.** Reading an existing archive and creating a new one

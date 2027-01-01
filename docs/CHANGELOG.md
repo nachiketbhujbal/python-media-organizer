@@ -4,10 +4,15 @@ All notable changes to `python-media-organizer` will be recorded here.
 
 ## Unreleased
 
+No pending changes.
+
+## 0.8.0 - 2027-01-01
+
 - Add [synthetic video benchmarks](BENCHMARKS.md) for frame hashing,
   worker scaling, mixed inputs, cache reuse and duplicate planning.
   Production fingerprinting and cache formats remain unchanged.
-  See [ADR 0135](adrs/0135-synthetic-video-benchmarks.md).
+  See [ADR 0135](adrs/0135-synthetic-video-benchmarks.md) and the
+  [verified release](adrs/0136-v0.8.0-release-truth.md).
 
 ## 0.7.10 - 2027-01-01
 

@@ -1180,3 +1180,13 @@ signature and decoder agreement, preservation settings, case-only changes,
 collision planning, journal recovery, undo and virtual paths.
 ADR 0133 supersedes the valid-alias default while retaining the conservative
 mapping boundaries of EXT-001 and EXT-R02. ADR 0134 records verification.
+
+## v0.8.0 synthetic video benchmarks
+
+Independent Terra Medium review accepted
+`a0e906a70d99e3b942b627026e5016b0b2f4fa95` with no findings or waivers.
+All 32 focused reviewer checks passed. Review covered temporary synthetic
+inputs, per-frame and timing equality, audio and playback digests, cache
+checks, planning, cancellation, cleanup, reporting limits and packaging.
+The owner ran the longer suites and verified the distributions. See
+[ADR 0136](adrs/0136-v0.8.0-release-truth.md).
