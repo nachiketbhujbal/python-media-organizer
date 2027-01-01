@@ -337,6 +337,8 @@ def test_validation_payload_rejects_an_inconsistent_outcome(tmp_path: Path) -> N
     [
         ("standard", "media-validation-standard-v1"),
         ("full", "media-validation-full-v1"),
+        ("standard", "media-validation-standard-v2"),
+        ("full", "media-validation-full-v2"),
     ],
 )
 def test_historical_validation_algorithms_remain_structurally_recognized(
@@ -404,8 +406,11 @@ def test_historical_validation_algorithm_rejects_the_wrong_profile(
         decode_validation_payload(encode_validation_payload(value), algorithm)
 
 
+@pytest.mark.parametrize(
+    "previous", ["media-validation-standard-v1", "media-validation-standard-v2"]
+)
 def test_historical_validation_is_stale_not_reused_or_invalid(
-    tmp_path: Path, run_script
+    tmp_path: Path, run_script, previous: str
 ) -> None:
     root = tmp_path / "media-collection"
     root.mkdir()
@@ -416,7 +421,7 @@ def test_historical_validation_is_stale_not_reused_or_invalid(
     connection = sqlite3.connect(database)
     connection.execute(
         "UPDATE derived_evidence SET algorithm = ? WHERE algorithm = ?",
-        ("media-validation-standard-v1", VALIDATION_STANDARD_ALGORITHM),
+        (previous, VALIDATION_STANDARD_ALGORITHM),
     )
     connection.commit()
     connection.close()
@@ -439,7 +444,7 @@ def test_historical_validation_is_stale_not_reused_or_invalid(
     assert cache_report["fresh_validation_files"] == 1
     _contents, records = validation_records(database)
     assert {record.algorithm for record in records} == {
-        "media-validation-standard-v1",
+        previous,
         VALIDATION_STANDARD_ALGORITHM,
     }
 

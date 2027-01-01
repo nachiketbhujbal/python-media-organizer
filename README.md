@@ -794,6 +794,14 @@ unverified and visible as a warning; pymo never converts a health finding into
 an ignore rule. Animated and multi-page images are counted as valid
 characteristics rather than corruption.
 
+For a picture named `.heic` or `.heif`, validation tries the actual image
+decoder. A JPEG under either name produces an extension mismatch warning.
+If Pillow cannot identify a recognized HEIF container and no HEIF decoder
+is registered, validation reports `unsupported_image_format`. The content
+remains unverified. No codec is installed automatically. The extension
+correction command still protects both names. Validation cache algorithms
+advance to v3. Historical v1 and v2 entries remain readable but stale.
+
 A real video whose confidently probed container family disagrees with its
 extension receives the separate warning `container_extension_mismatch`. The
 check reuses the standard extensionless ffprobe result, requires an integer
@@ -908,6 +916,13 @@ inputs are skipped conservatively. Pillow reads each candidate through a stable
 no-follow descriptor anchored beneath the collection root, so a concurrent
 pathname or parent-directory swap cannot redirect pixel decoding to unrelated
 local content. Changed paths are reported and skipped.
+
+The default JPEG selection includes `.jpg`, `.jpeg`, `.jpe` and `.jfif`,
+case-insensitively. HEIC and HEIF names remain excluded by default even if
+the underlying data is JPEG. The coverage line counts non-ignored regular
+files directly in `pics`. Eligible plus excluded gives the total. Compared
+plus skipped gives the eligible count. Zero skips can coexist with excluded
+files. Review the preview again after upgrading before applying moves.
 
 By default, the finder stores whole-file observations and displayed-pixel
 fingerprints in the shared collection cache. Reuse requires the same content

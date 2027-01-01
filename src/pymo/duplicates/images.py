@@ -155,6 +155,15 @@ def recheck_cached_image_hashes(root: Path, records: list[ImageRecord]) -> None:
 def discover_images(
     pics: Path, root: Path, config: PymoConfig
 ) -> tuple[list[Path], list[Path]]:
+    paths, ignored, _ = _discover_image_scope(pics, root, config)
+    return paths, ignored
+
+
+def _discover_image_scope(
+    pics: Path, root: Path, config: PymoConfig
+) -> tuple[list[Path], list[Path], int]:
+    """Count unselected regular files in the same pass as eligible files."""
+    excluded = 0
     result: list[Path] = []
     ignored: list[Path] = []
     for path in list_directory_complete(pics):
@@ -168,15 +177,23 @@ def discover_images(
         if entry_kind == "file" and config.ignores_file(path, root):
             ignored.append(path)
             continue
-        if (
-            entry_kind != "file"
-            or path.suffix.lower() not in config.image_duplicates.extensions
-        ):
+        if entry_kind != "file":
+            continue
+        if path.suffix.lower() not in config.image_duplicates.extensions:
+            excluded += 1
             continue
         result.append(path.absolute())
     return (
         sorted(result, key=lambda item: str(item).casefold()),
         sorted(ignored, key=lambda item: str(item).casefold()),
+        excluded,
+    )
+
+
+def _report_coverage(eligible: int, excluded: int, compared: int, skipped: int) -> None:
+    print(
+        f"Image coverage (non-ignored files in pics): {eligible + excluded} regular, "
+        f"{eligible} eligible, {excluded} excluded, {compared} compared, {skipped} skipped."
     )
 
 
@@ -725,7 +742,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     pics = layout.source
     try:
-        paths, ignored = discover_images(pics, root, config)
+        paths, ignored, excluded = _discover_image_scope(pics, root, config)
     except DiscoveryError as error:
         detail = "rerun without --summary for details" if args.summary else str(error)
         print(f"Image discovery stopped safely: {detail}", file=sys.stderr)
@@ -736,6 +753,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(message)
 
     if not paths:
+        _report_coverage(0, excluded, 0, 0)
         if args.apply and not decision_digest_matches(
             args.migration_decision_digest, _decision_digest(root, [])
         ):
@@ -744,7 +762,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
-        print("No image content required duplicate analysis.")
+        print("No eligible image files for duplicate analysis.")
         verb = "Moved" if args.apply else "Would move"
         print(f"\n{verb} 0 duplicate(s) from 0 group(s).")
         print_storage_summary([], 0)
@@ -784,6 +802,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         print(detail, file=sys.stderr)
         return 1
+    _report_coverage(len(paths), excluded, len(records), len(skipped))
     move_plan = plan_image_moves(
         duplicate_groups, destination, args.apply, summary=args.summary
     )

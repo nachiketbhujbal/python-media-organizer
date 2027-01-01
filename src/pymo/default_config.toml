@@ -207,6 +207,8 @@ noise_tokens = [
 extensions = [
     ".bmp",
     ".gif",
+    ".jfif",
+    ".jpe",
     ".jpeg",
     ".jpg",
     ".png",

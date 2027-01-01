@@ -15,10 +15,10 @@ from pymo.cache.hashes import HashCacheError, build_hash_observations, matching_
 from pymo.file_safety import FileState
 
 VALIDATION_EVIDENCE_TYPE = "media-validation"
-# These identifiers separate persisted results created before and after
-# container/extension truthfulness entered validation semantics.
-VALIDATION_STANDARD_ALGORITHM = "media-validation-standard-v2"
-VALIDATION_FULL_ALGORITHM = "media-validation-full-v2"
+# v3 inspects protected HEIF names before declaring a decoder unavailable.
+# Prior versions remain readable but cannot answer a current health request.
+VALIDATION_STANDARD_ALGORITHM = "media-validation-standard-v3"
+VALIDATION_FULL_ALGORITHM = "media-validation-full-v3"
 
 ValidationProfile = Literal["standard", "full"]
 ValidationKind = Literal["picture", "video"]
@@ -79,11 +79,13 @@ def validation_profile_for_algorithm(algorithm: str) -> ValidationProfile | None
 
     if algorithm in {
         "media-validation-standard-v1",
+        "media-validation-standard-v2",
         VALIDATION_STANDARD_ALGORITHM,
     }:
         return "standard"
     if algorithm in {
         "media-validation-full-v1",
+        "media-validation-full-v2",
         VALIDATION_FULL_ALGORITHM,
     }:
         return "full"

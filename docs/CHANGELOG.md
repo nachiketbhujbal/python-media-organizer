@@ -4,7 +4,12 @@ All notable changes to `python-media-organizer` will be recorded here.
 
 ## Unreleased
 
-No pending changes.
+- Validate JPEG content under HEIC or HEIF names and report mismatches.
+  Keep protected suffixes unchanged. Distinguish unavailable HEIF decoding
+  from failed JPEG checks. Mark v1 and v2 validation evidence stale.
+- Include JPE and JFIF in exact picture comparisons and show file coverage
+  with separate exclusions and skips, including in private summaries.
+  See [ADR 0126](adrs/0126-still-image-coverage.md).
 
 ## 0.7.6 - 2026-12-31
 

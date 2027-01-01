@@ -355,11 +355,47 @@ def _classification_findings(candidate: MediaCandidate) -> list[Finding]:
     return findings
 
 
+def _heif_container(descriptor: int) -> bool:
+    """Recognize a complete initial HEIF file-type box, never image health."""
+    header = os.pread(descriptor, 16, 0)
+    if len(header) < 16 or header[4:8] != b"ftyp":
+        return False
+    size = int.from_bytes(header[:4], "big")
+    return (
+        16 <= size <= os.fstat(descriptor).st_size
+        and size % 4 == 0
+        and header[8:12]
+        in {
+            b"heic",
+            b"heix",
+            b"hevc",
+            b"hevx",
+            b"heim",
+            b"heis",
+            b"hevm",
+            b"hevs",
+            b"mif1",
+            b"msf1",
+        }
+    )
+
+
+def _unsupported_image(candidate: MediaCandidate) -> Finding:
+    return _finding(
+        candidate,
+        "warning",
+        "unsupported_image_format",
+        "Pillow has no decoder for this recognized image format",
+    )
+
+
 def validate_image(
     candidate: MediaCandidate, full: bool, *, hash_content: bool = False
 ) -> ValidationResult:
     findings = _classification_findings(candidate)
     supported_extensions = Image.registered_extensions()
+    suffix = candidate.path.suffix.casefold()
+    heif_name = suffix in {".heic", ".heif"}
     animated_or_multipage = False
     byte_sha256: str | None = None
     try:
@@ -372,25 +408,32 @@ def validate_image(
                 return _validation_result(candidate, findings, byte_sha256=byte_sha256)
             if (
                 candidate.extension_kind == "picture"
-                and candidate.path.suffix.casefold() not in supported_extensions
+                and suffix not in supported_extensions
+                and not heif_name
                 and candidate.detected_kind == "picture"
             ):
-                findings.append(
-                    _finding(
-                        candidate,
-                        "warning",
-                        "unsupported_image_format",
-                        "Pillow has no decoder for this recognized image format",
-                    )
-                )
+                findings.append(_unsupported_image(candidate))
                 return _validation_result(candidate, findings, byte_sha256=byte_sha256)
             os.lseek(descriptor, 0, os.SEEK_SET)
             with os.fdopen(os.dup(descriptor), "rb") as handle:
-                with Image.open(handle) as opened:
+                try:
+                    image = Image.open(handle)
+                except UnidentifiedImageError:
+                    # Only a recognized container and an unavailable decoder
+                    # justify this warning. Never hide a failed JPEG decode.
+                    if not {".heic", ".heif"}.intersection(
+                        supported_extensions
+                    ) and _heif_container(descriptor):
+                        findings.append(_unsupported_image(candidate))
+                        return _validation_result(
+                            candidate, findings, byte_sha256=byte_sha256
+                        )
+                    raise
+                with image as opened:
                     animated_or_multipage = getattr(opened, "n_frames", 1) > 1
-                    expected_format = supported_extensions.get(
-                        candidate.path.suffix.casefold()
-                    )
+                    expected_format = supported_extensions.get(suffix)
+                    if heif_name and not expected_format:
+                        expected_format = "HEIF"
                     if (
                         expected_format
                         and opened.format
@@ -401,7 +444,11 @@ def validate_image(
                                 candidate,
                                 "warning",
                                 "extension_content_mismatch",
-                                "image decoder format does not match the extension",
+                                (
+                                    "JPEG content has a HEIC or HEIF extension"
+                                    if heif_name and opened.format == "JPEG"
+                                    else "image decoder format does not match the extension"
+                                ),
                             )
                         )
                     opened.verify()
@@ -806,12 +853,21 @@ def _validation_runtime_for_candidate(
     ffprobe_release: str | None,
     ffmpeg_release: str | None,
 ) -> str:
+    pillow = None
+    if candidate.kind == "picture":
+        # A registered HEIF decoder can change the result without changing
+        # Pillow's version. Do not reuse a previous unsupported verdict.
+        formats = Image.registered_extensions()
+        pillow = (
+            f"Pillow {__version__} heic={formats.get('.heic')} "
+            f"heif={formats.get('.heif')}"
+        )
     return validation_runtime(
         kind=candidate.kind,
         extension=candidate.path.suffix.casefold(),
         extension_kind=candidate.extension_kind,
         detected_kind=candidate.detected_kind,
-        pillow=f"Pillow {__version__}" if candidate.kind == "picture" else None,
+        pillow=pillow,
         ffprobe=ffprobe_release if candidate.kind == "video" else None,
         ffmpeg=ffmpeg_release if candidate.kind == "video" else None,
     )

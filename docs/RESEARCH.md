@@ -938,6 +938,16 @@ conflicting generated settings are all unexamined, and none of them need to be
 settled while a delegating entry point per tool works. Revisit only if a future
 host tool cannot be served that way.
 
+## Still-image coverage
+
+[ADR 0126](adrs/0126-still-image-coverage.md) separates filename policy from
+decoder evidence. Synthetic cases include JPEG data with a HEIF suffix,
+truncated JPEGs, distinct encodings with equal pixels and unavailable decoder
+registration. A locally generated HEIC color tile also exercised the missing
+decoder path. A generic HEIF container signature establishes no claim about
+its frames. Native HEIF decoding, expanding protected suffix correction and
+animated comparison require separate evidence.
+
 ## Exact video fingerprinting experiment
 
 **2026-12-31 · synthetic microbenchmark · pymo 0.7.6 reference**
