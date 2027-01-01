@@ -13,17 +13,24 @@ import warnings
 
 from PIL import Image, ImageOps
 
-DISPLAYED_PIXEL_ALGORITHM = "displayed-pixels-rgba-v1"
+from pymo.gif_content import inspect_gif
+
+# Persisted v2 adds all-frame GIF playback and stricter framing checks.
+DISPLAYED_PIXEL_ALGORITHM = "displayed-pixels-rgba-v2"
 
 
 def displayed_pixel_hash(descriptor: int) -> str:
-    """Hash one still image exactly as displayed after EXIF orientation.
+    """Hash a supported GIF sequence or one EXIF-oriented still image.
 
     RGBA conversion makes equivalent RGB, palette, and grayscale images
-    comparable.  Animated and multi-page inputs are rejected because hashing
-    only one frame would weaken the exact-content contract.
+    comparable. Other multi-frame formats require separate playback rules.
     """
 
+    gif = inspect_gif(descriptor, fingerprint=True)
+    if gif is not None:
+        if gif.fingerprint is None:
+            raise ValueError("unsupported GIF playback")
+        return gif.fingerprint
     os.lseek(descriptor, 0, os.SEEK_SET)
     with warnings.catch_warnings():
         warnings.simplefilter("error", Image.DecompressionBombWarning)

@@ -51,6 +51,7 @@ from pymo.duplicates.videos import (
     resolve_executable,
 )
 from pymo.file_safety import FileChangedError, FileState, open_stable_file
+from pymo.gif_content import inspect_gif
 from pymo.logging_config import emit as print
 from pymo.migration.outcome import (
     MigrationOutcomeError,
@@ -406,6 +407,32 @@ def validate_image(
                 byte_sha256 = sha256_descriptor(descriptor)
             if candidate.state.size == 0:
                 return _validation_result(candidate, findings, byte_sha256=byte_sha256)
+            gif = inspect_gif(descriptor)
+            if gif is not None:
+                if not gif.supported:
+                    findings.append(
+                        _finding(
+                            candidate,
+                            "warning",
+                            "unsupported_image_format",
+                            "GIF playback controls are unsupported",
+                        )
+                    )
+                if candidate.extension_kind == "picture" and suffix != ".gif":
+                    findings.append(
+                        _finding(
+                            candidate,
+                            "warning",
+                            "extension_content_mismatch",
+                            "GIF content does not match the extension",
+                        )
+                    )
+                return _validation_result(
+                    candidate,
+                    findings,
+                    animated_or_multipage=gif.frames > 1,
+                    byte_sha256=byte_sha256,
+                )
             if (
                 candidate.extension_kind == "picture"
                 and suffix not in supported_extensions

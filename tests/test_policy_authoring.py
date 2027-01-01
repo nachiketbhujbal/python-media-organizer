@@ -335,7 +335,7 @@ def test_incomplete_plan_never_publishes(tmp_path: Path, unsafe: str) -> None:
         (working / "bad.png").write_bytes(b"\x89PNG\r\n\x1a\n")
     elif unsafe == "animated":
         Image.new("RGB", (2, 2), "red").save(
-            working / "animated.gif",
+            working / "animated.png",
             save_all=True,
             append_images=[Image.new("RGB", (2, 2), "blue")],
         )
@@ -351,6 +351,41 @@ def test_incomplete_plan_never_publishes(tmp_path: Path, unsafe: str) -> None:
     assert not output.exists()
     assert "Traceback" not in result.stderr
     assert str(working) not in result.stdout + result.stderr
+
+
+def test_animated_gif_policy_preserves_bytes_and_previews_without_writes(tmp_path):
+    baseline, working = collection_pair(tmp_path)
+    for i in range(2):
+        Image.new("RGB", (3, 3), "red").save(
+            baseline / f"{i}.gif",
+            save_all=True,
+            append_images=[Image.new("RGB", (3, 3), "green")],
+            duration=40,
+            loop=0,
+            comment=str(i).encode(),
+        )
+    shutil.copytree(baseline, working, dirs_exist_ok=True)
+    before = snapshot(baseline), snapshot(working)
+    candidate, _ = save_candidate(tmp_path, baseline, working)
+    accepted = tmp_path / "private" / "accepted.json"
+    accept_candidate(candidate, accepted)
+    assert (snapshot(baseline), snapshot(working)) == before
+    result = run(
+        "migrate",
+        baseline,
+        working,
+        "--no-cache",
+        "--log-dir",
+        tmp_path / "logs",
+        "--unattended",
+        accepted,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert snapshot(baseline) == before[0]
+    assert len(list((working / "dups" / "pics").glob("*.gif"))) == 1
+    assert sorted(p.read_bytes() for p in working.rglob("*.gif")) == sorted(
+        p.read_bytes() for p in baseline.glob("*.gif")
+    )
 
 
 def test_real_video_plan_matches_remux_execution(tmp_path: Path) -> None:

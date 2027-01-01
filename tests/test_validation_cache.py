@@ -339,6 +339,8 @@ def test_validation_payload_rejects_an_inconsistent_outcome(tmp_path: Path) -> N
         ("full", "media-validation-full-v1"),
         ("standard", "media-validation-standard-v2"),
         ("full", "media-validation-full-v2"),
+        ("standard", "media-validation-standard-v3"),
+        ("full", "media-validation-full-v3"),
     ],
 )
 def test_historical_validation_algorithms_remain_structurally_recognized(
@@ -407,7 +409,12 @@ def test_historical_validation_algorithm_rejects_the_wrong_profile(
 
 
 @pytest.mark.parametrize(
-    "previous", ["media-validation-standard-v1", "media-validation-standard-v2"]
+    "previous",
+    [
+        "media-validation-standard-v1",
+        "media-validation-standard-v2",
+        "media-validation-standard-v3",
+    ],
 )
 def test_historical_validation_is_stale_not_reused_or_invalid(
     tmp_path: Path, run_script, previous: str

@@ -133,3 +133,4 @@ old one rather than rewriting why the earlier choice was made.
 | [0125](0125-image-coverage-before-performance.md) | Image coverage before performance and the release map through 1.0 |
 | [0126](0126-still-image-coverage.md) | Still-image validation, JPEG aliases and finder coverage |
 | [0127](0127-v0.7.7-release-truth.md) | Version 0.7.7 release evidence and distribution checks |
+| [0128](0128-gif-playback.md) | Complete GIF decoding, comparison and naming boundaries |
