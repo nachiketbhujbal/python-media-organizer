@@ -58,9 +58,12 @@ boundaries. Version 0.6.9 adds reversible same-filesystem managed quarantine;
 ADR 0106 records its atomic no-replace, journal, undo, and fresh-verification
 boundaries, and ADR 0107 records its post-tag release truth. ADR 0105 records
 the version 0.6 and 0.7 boundary. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
-places image coverage in 0.7.7 and 0.7.8, then performance in 0.8.
+places image coverage before the performance line in 0.8.
 [ADR 0126](adrs/0126-still-image-coverage.md) defines still-image coverage.
 [ADR 0127](adrs/0127-v0.7.7-release-truth.md) records the 0.7.7 release checks.
+[ADR 0128](adrs/0128-gif-playback.md) defines GIF coverage and schedules a
+protected-extension review in 0.7.9. [ADR 0129](adrs/0129-v0.7.8-release-truth.md)
+records the verified 0.7.8 release.
 See the [release map](ROADMAP.md#release-map) for subsequent milestones.
 
 [POLICY_AUTHORING.md](POLICY_AUTHORING.md) describes the released v0.7.1

@@ -8,7 +8,7 @@ ledger, while the changelog and handoff hold the detailed shipped behavior.
 
 ## Release map
 
-**Released through 0.7.7. Next up is 0.7.8.** Finish image coverage before
+**Released through 0.7.8. Next up is 0.7.9.** Finish image coverage before
 starting the performance line. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
 sets the sequence below. [ADR 0124](adrs/0124-exact-video-performance-direction.md)
 sets the requirements for optimized hashing and configurable workers.
@@ -33,7 +33,7 @@ Defer an unproven optimization without delaying an independent fix.
 | Slot | Focus | Acceptance question |
 | --- | --- | --- |
 | 0.7.7 (released) | HEIC, HEIF and JPEG variants | Distinguish unsupported HEIF, JPEGs with misleading names and supported JFIF. Review protected-name policy separately before expanding automatic corrections. |
-| 0.7.8 | GIF | Can we validate every frame and account for timing, disposal and loops before claiming an exact match? Preserve unsupported cases for review. |
+| 0.7.8 (released) | GIF | Validate every frame, compare timing, disposal and loops and preserve unsupported cases for review. |
 | 0.7.9 | Protected extension correction | Can verified JPEG and GIF files under HEIC or HEIF names safely receive their canonical suffixes? Require signature and complete decode agreement, preview, collision handling and exact undo. Keep genuine or ambiguous containers unchanged. |
 
 For image comparisons reconcile inventory, eligible, compared, excluded and
@@ -365,7 +365,7 @@ reviewed unattended-policy authoring before queue orchestration.
 | 0.7.5 | Queue synopsis | Aggregate stable per-collection outcomes into a path-private queue report without allowing one collection's success to mask another's failure or uncertainty. ADR 0120 defines historical reports. ADR 0121 records release evidence. | Released |
 | 0.7.6 | [Read-only collection analysis](adrs/0122-collection-analysis.md) | Inventory arbitrary layouts and report mutually exclusive byte and exact-content extras, scope, time and incomplete evidence. Evaluate one collection at a time. ADR 0123 records release evidence. | Released |
 | 0.7.7 | [Still-image coverage](adrs/0126-still-image-coverage.md) | Distinguish HEIC/HEIF, misleading names, supported JPEG variants and decoder limitations. Reconcile comparison coverage. [Release evidence](adrs/0127-v0.7.7-release-truth.md). | Released |
-| 0.7.8 | [GIF playback](adrs/0128-gif-playback.md) | Validate and compare complete animations, test GIF name correction and preserve unsupported inputs. | Candidate |
+| 0.7.8 | [GIF playback](adrs/0128-gif-playback.md) | Validate and compare complete animations, test GIF name correction and preserve unsupported inputs. [Release evidence](adrs/0129-v0.7.8-release-truth.md). | Released |
 | 0.7.9 | Protected name policy | Narrowly allow reversible JPEG and GIF corrections with fresh evidence. | Planned |
 
 The [release map](#release-map) continues with performance in 0.8.x.

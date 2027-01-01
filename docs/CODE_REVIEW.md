@@ -1151,3 +1151,13 @@ Independent Terra Medium review accepted the corrected implementation
 test-only and review-ledger changes. The previous review passed 21 focused
 tests. No waiver was used. ADR 0127 records the owner checks and tagged
 distribution verification, including archive membership.
+
+## v0.7.8 GIF playback
+
+Independent Terra Medium review accepted
+`365bbbfa3910b1f14788cbb5faacb831ff918cff` with no findings or waivers.
+All 34 reviewer checks passed, including FFmpeg generation. The review
+covered structural and LZW checks, frame composition, timing, loops,
+disposal, correction, cache compatibility and disclosure boundaries.
+ADR 0128 narrows the historical animation exclusion in MIG-010 only for
+supported GIF playback. ADR 0129 records the owner and release checks.

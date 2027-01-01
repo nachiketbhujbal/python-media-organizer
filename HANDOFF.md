@@ -27,12 +27,14 @@ absence, and they must not claim whole-device recovery.
 
 ## Current engineering direction
 
-The 0.7.8 candidate uses [ADR 0128](docs/adrs/0128-gif-playback.md).
+Version 0.7.8 is released and installed under [ADR 0128](docs/adrs/0128-gif-playback.md).
+[ADR 0129](docs/adrs/0129-v0.7.8-release-truth.md) records 1,001 passing
+tests, the reviewed release and installation evidence.
 `gif_content.py` checks the stream and loads every frame for validation,
 extension correction and comparison. Use displayed-pixel v2 and validation
 v4. Plan protected-name correction in 0.7.9 before performance work.
 
-Version 0.7.7 is released and installed.
+Version 0.7.7 introduced still-image coverage.
 [ADR 0126](docs/adrs/0126-still-image-coverage.md) records the behavior.
 [ADR 0127](docs/adrs/0127-v0.7.7-release-truth.md) records the verified release,
 968 passing tests and the source archive membership check.
