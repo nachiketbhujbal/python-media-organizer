@@ -27,7 +27,10 @@ absence, and they must not claim whole-device recovery.
 
 ## Current engineering direction
 
-Version 0.7.9 covers hosted CI reliability under
+Version 0.7.9 is released and installed.
+[ADR 0131](docs/adrs/0131-v0.7.9-release-truth.md) records 1,012 passing
+tests on each platform and the verified tag and distributions.
+Hosted CI follows
 [ADR 0130](docs/adrs/0130-ci-efficiency.md). Full jobs use a 20-minute
 budget, report timing and require both cross-filesystem tests. See
 [local test setup](README.md#tests) for the storage override.

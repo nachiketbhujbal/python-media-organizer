@@ -1161,3 +1161,12 @@ covered structural and LZW checks, frame composition, timing, loops,
 disposal, correction, cache compatibility and disclosure boundaries.
 ADR 0128 narrows the historical animation exclusion in MIG-010 only for
 supported GIF playback. ADR 0129 records the owner and release checks.
+
+## v0.7.9 hosted CI reliability
+
+Independent Terra Medium review accepted
+`983d05db54aa61f41ebe4f9dca1bbdf1a8a5ef48` with no findings or waivers.
+All 21 focused reviewer checks passed. Review covered the platform setup,
+immutable references, fixture isolation and mandatory cross-filesystem
+test evidence. ADR 0131 records the local and hosted results, including
+the runner allocation retry.
