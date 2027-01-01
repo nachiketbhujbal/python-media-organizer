@@ -463,9 +463,10 @@ existing external-quarantine choice. Version 0.6.9 adds reversible
 same-filesystem managed quarantine and closes the version 0.6 line. Version
 0.7.0 begins the distinct cross-filesystem copy-and-verify boundary. Version
 0.7.1 then adds reviewed authoring for the strict unattended policy that the
-one-command executor already consumes; a sequential manifest-backed queue and
-benchmark-proven scheduling follow as separate version 0.7 releases under
-[ADR 0108](docs/adrs/0108-author-reviewed-unattended-policies-before-queues.md).
+one-command executor already consumes. Versions 0.7.2 through 0.7.5 deliver the
+sequential manifest-backed queue. Version 0.7.6 adds read-only collection
+analysis. The [release map](docs/ROADMAP.md#release-map) distinguishes planned
+performance work from tentative transfer and maintenance milestones.
 
 ### Author a reviewed unattended policy
 

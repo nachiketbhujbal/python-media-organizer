@@ -6,6 +6,95 @@ has been promoted from [research](RESEARCH.md) into an intended release.
 evidence changes. Released entries remain as a compact status and sequencing
 ledger, while the changelog and handoff hold the detailed shipped behavior.
 
+## Release map
+
+**Released through 0.7.6.** The next planned work is measurement. The
+selected direction combines optimized hashing with configurable workers
+for exact video comparisons. See [ADR 0124](adrs/0124-exact-video-performance-direction.md)
+and the [benchmark results](RESEARCH.md#exact-video-fingerprinting-experiment).
+
+| Line | Operator goal | What would demonstrate success? | Standing |
+| --- | --- | --- | --- |
+| 0.7.x | Run the existing workflow efficiently and understand its coverage | Repeatable timings, identical decisions and explicit exceptions | Planned through 0.7.9, later patches tentative |
+| 0.8.x | Start with a source and an empty destination | Interrupt, resume and verify a complete transfer without modifying the source | Proposed |
+| 0.9.x | Maintain a migrated collection | Preview a targeted update, undo it and renew the affected evidence without recopying | Proposed |
+| 1.0 | Rely on stable commands, reports and recovery | Demonstrate the documented contracts across supported platforms and upgrades | Readiness target |
+
+### Tentative patch breakdown
+
+Numbers below group related work for discussion. Only rows marked **Planned**
+in the [release ledger](#versions-06-and-07-operator-and-orchestration-experience)
+are scheduled. Move or split a patch when the evidence warrants it. An
+unproven optimization can be deferred without delaying an independent fix.
+Review each collection on its own merits under [ADR 0109](adrs/0109-migration-readiness-and-manual-retirement.md).
+
+#### 0.7.x — Performance and reliability of the existing workflow
+
+| Slot | Focus | Acceptance question |
+| --- | --- | --- |
+| 0.7.7 | Reproducible performance measurements | Can we separate decoding, hashing, audio, cache publication and drive contention? Correct misleading cache counts, including disabled writes. |
+| 0.7.8 | Faster exact video fingerprinting | Do optimized hashing alone, bounded workers alone and both together preserve complete results? Compare one worker, explicit limits and automatic selection. Keep a sequential fallback. |
+| 0.7.9 | Conditional scheduling across collections | Do independent devices benefit from overlapping authorized jobs or warming a later cache? Keep sequential execution by default. Defer if contention or recovery risk outweighs gains. |
+| 0.7.10 | Comparison coverage | Reconcile inventory, eligible, compared, excluded and skipped counts. Keep byte results usable when decoded coverage is partial. |
+| 0.7.11 | Still-image format handling | Cover supported JPEG variants including JFIF. Distinguish verified JPEG content under a protected suffix from genuine HEIC/HEIF, ambiguous data and decoder failures. Require a separate policy review before expanding automatic renames. |
+| 0.7.12 | Animated image support | Validate GIF frames and define timing, disposal and loop equivalence before claiming exact matches. Preserve unsupported cases for review. |
+| 0.7.13 | Validation and verification costs | Measure repeated reads and no-op stages. Optimize independent work only where fresh checks and failure detection remain intact. |
+
+**First review point — after 0.7.8.** Compare sustained throughput and
+resource use against the reference, check failure behavior on damaged inputs
+and confirm that complete decisions still match. Decide whether to resume
+individual migrations before investing in queue concurrency. Keep format
+fixes independent of multi-collection scheduling.
+
+Use measured work to improve progress estimates. Flag directories that may
+remain because of ignored entries. Treat corruption guidance, inaccurate
+counts and other correctness fixes as eligible for earlier patches.
+
+#### 0.8.x — Native transfer into an empty destination
+
+| Slot | Focus | Acceptance question |
+| --- | --- | --- |
+| 0.8.0 | Read-only transfer plan | Check root identities, requested destination name, peak capacity, case collisions, conflicts and metadata limitations before writing. |
+| 0.8.1 | Verified copy | Create the destination exclusively on explicit apply, preserve the source, publish without replacement and verify file counts and bytes. |
+| 0.8.2 | Interrupted copy recovery | Resume only the exact recorded transfer. Preserve partial work and stop on changed inputs, missing devices or unrelated destination contents. |
+| 0.8.3 | End-to-end migration | Connect verified copy to the existing organizer, duplicate review and fresh final verification. Preserve the existing baseline/working invocation and checkpoints. |
+
+The first design copies then organizes. Writing directly into the final
+layout remains an experiment until it can provide equivalent recovery,
+collision handling and verification. Existing `migrate` still requires a
+prepared working copy. Each new mutation boundary needs its own decision.
+
+#### 0.9.x — Maintenance, review and recovery
+
+| Slot | Focus | Acceptance question |
+| --- | --- | --- |
+| 0.9.0 | Collection history and assessment | Explain past versions, reversible actions, unresolved findings and evidence that has gone stale. |
+| 0.9.1 | Targeted maintenance preview | Compare current conventions with the existing destination. Plan only necessary corrections and leave the review tree untouched. |
+| 0.9.2 | Reversible maintenance | Apply a reviewed plan, journal, recover, undo and reverify it. A second preview should be empty. Limit claims when the original is unavailable. |
+| 0.9.3 | Duplicate disposition review | Separate identical bytes from encoding or metadata variants, require a current simulation, track retained copies and verify the actual result after an operator decision. |
+| 0.9.4 | Damage remediation planning | Distinguish corruption from unsupported data. Offer actionable guidance and design reversible isolation separately. |
+
+Permanent deletion and byte-changing repair remain outside this plan.
+Neither simulation nor a same-device move establishes reclaimed space.
+
+#### 1.0 — Stability criteria
+
+Prove clean installation, upgrades, interrupted recovery, conflict handling,
+exact duplicate decisions and fresh preservation checks on supported systems.
+Document compatibility for CLI behavior, report schemas, cache invalidation
+and journal interpretation. Publish a task-oriented guide and tested recovery
+examples. If another subsystem needs a minor line first, use 0.10.x.
+
+**Ongoing engineering.** Measure CI setup and test time separately, improve
+dependency caching and timeout budgets, and retain platform coverage and the
+required quality gate. Maintain reproducible performance comparisons outside
+timing-sensitive pass/fail checks. Keep downstream trackers independent of
+the public package through versioned, path-private reports.
+
+See [longer-term work](#later-promoted-work) for optional capabilities beyond
+these milestones. A graphical interface, similarity search and local AI are
+not prerequisites for 1.0.
+
 ## Release policy
 
 - Each patch has one primary purpose and remains independently testable and
@@ -244,7 +333,7 @@ reviewed unattended-policy authoring before queue orchestration.
 | 0.7.5 | Queue synopsis | Aggregate stable per-collection outcomes into a path-private queue report without allowing one collection's success to mask another's failure or uncertainty. ADR 0120 defines historical reports. ADR 0121 records release evidence. | Released |
 | 0.7.6 | [Read-only collection analysis](adrs/0122-collection-analysis.md) | Inventory arbitrary layouts and report mutually exclusive byte and exact-content extras, scope, time and incomplete evidence. Evaluate one collection at a time. ADR 0123 records release evidence. | Released |
 | 0.7.7 | Storage-aware scheduler measurements | Model stage dependencies and storage topology and collect representative CPU, memory, thermal, cache-lock, and device-contention evidence without enabling new concurrency. | Planned |
-| 0.7.8 | Bounded intra-collection scheduling | Enable only benchmark-proven independent work within one collection, with explicit limits, current cache-publication safety, and a sequential fallback. | Planned |
+| 0.7.8 | Bounded intra-collection scheduling | First target exact video fingerprinting under ADR 0124. Require benchmark-proven independent work, explicit limits, safe cache publication and a sequential fallback. | Planned |
 | 0.7.9 | Bounded cross-collection scheduling | Add storage-aware cross-collection execution and later-collection cache warming only where measured topology and workload evidence show a material benefit; remain sequential by default. | Planned |
 
 The sequence deliberately gives each patch one primary acceptance purpose. It
@@ -279,7 +368,8 @@ sequence above. Collection names, paths, media, statistics, and identifying
 metadata remain outside the repository. Targeted acceptance evidence may refine criteria under ADR 0109, but does not
 silently change a planned release.
 
-These have an accepted product direction but no release number yet:
+These have an accepted product direction. Some have tentative slots in the
+[release map](#release-map) and others remain unassigned.
 
 - richer local collection statistics and historical comparisons;
 - a collection-history command that summarizes committed runs and actions from

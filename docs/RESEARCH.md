@@ -5,7 +5,8 @@ privacy standards, licensing cautions, and open questions. Work with an
 accepted delivery target is promoted into [ROADMAP.md](ROADMAP.md); shipped
 behavior is recorded in [CHANGELOG.md](CHANGELOG.md).
 
-Research snapshot: **2026-08-29**
+Original research snapshot: **2026-08-29**. Later experiments are dated
+individually.
 
 ## Current decision
 
@@ -937,6 +938,77 @@ symlink behavior, host-tool discovery conventions, POSIX portability, and
 conflicting generated settings are all unexamined, and none of them need to be
 settled while a delegating entry point per tool works. Revisit only if a future
 host tool cannot be served that way.
+
+## Exact video fingerprinting experiment
+
+**2026-12-31 · synthetic microbenchmark · pymo 0.7.6 reference**
+
+Can we compute the same exact playback fingerprint faster by changing where
+we hash decoded frames and by processing independent inputs concurrently?
+[ADR 0124](adrs/0124-exact-video-performance-direction.md) selects this
+combination for further engineering. The shipped implementation is unchanged.
+
+### Method
+
+- One eight-core Apple M1, FFmpeg 9.0.1, local temporary storage. Generate
+  four seconds of FFmpeg `testsrc2` at 1920 × 1080 and 30 fps, encoded with
+  libx264's veryfast preset, and silent 48 kHz stereo AAC. Reuse the same
+  encoded input for each job. Each job opens its own descriptor and actually
+  decodes the clip. The experiment calls fingerprint primitives directly.
+- The reference runs FFmpeg's SHA-256 `framehash` over normalized RGBA frames.
+  The prototype streams the same raw frames into a reusable buffer and hashes
+  each with Python's `hashlib.sha256`. It reads packet times, durations and
+  sizes from a second FFmpeg `framecrc` output. The CRC plays no role in
+  matching. The prototype uses the existing audio and final digest code.
+- Measure wall time for a batch divided by completed jobs. This measures
+  throughput. Individual jobs can take longer. Use four jobs for the complete
+  single-worker reference and twelve for each other complete configuration.
+  Run a separate frame-only comparison with twelve jobs per configuration.
+
+### Observations
+
+For the same 120 frames, decode alone took 0.14 seconds and RGBA conversion
+with raw video output discarded took about 0.20 seconds including decode.
+FFmpeg frame hashing took about 3.1 seconds including decode. These controls
+point to the frame hashing and output path as the largest cost on this input.
+
+| Complete fingerprint | Workers | Seconds per clip, batch average | Relative throughput |
+| --- | ---: | ---: | ---: |
+| Reference | 1 | 3.1435 | 1.00× |
+| Reference | 4 | 0.9553 | 3.29× |
+| Optimized | 1 | 0.8652 | 3.63× |
+| Optimized | 2 | 0.5420 | 5.80× |
+| Optimized | 3 | 0.4771 | 6.59× |
+| Optimized | 4 | 0.4288 | 7.33× |
+
+The separate frame-only test matched every frame hash in order. Twelve jobs
+took 37.231 seconds with the serial reference and 4.746 seconds with four
+optimized workers (7.84×). The complete test compared the final playback
+digest, frame count and audio byte count against the reference for each job.
+All matched on this input. Timing is covered by the digest. Individual
+timestamps were not independently asserted.
+
+### Limits and next experiment
+
+The prototype assumed fixed frame dimensions and buffered timing records.
+The test repeated one short clip with silent audio and did not time discovery,
+cache publication, validation, file moves or verification. It provides no
+whole-migration speed estimate, statistical confidence interval or production
+worker default. The original prototype was exploratory. Build a reproducible
+harness before using these observations to choose a default.
+
+1. Compare serial reference, parallel reference, optimized serial and combined
+   runs on the same fixtures. Repeat in varied order. Report elapsed time,
+   throughput, spread, peak memory, CPU and thermal behavior, cache waits,
+   storage contention and native thread counts. Separate cold and warm paths.
+2. Exercise long inputs, differing pixel formats, variable frame rates,
+   rotation, audio offsets, non-silent and absent audio, damaged streams,
+   truncation, changing files, timeouts and cancellation. Compare individual
+   timing fields as well as hashes, complete decisions and failure behavior.
+3. Demonstrate bounded memory, backpressure on both output streams, local-only
+   decoding and safe subprocess cleanup. Keep cache publication coordinated.
+   Compare supported platforms and independent versus shared storage before
+   selecting worker limits. Keep the serial path available.
 
 ## Open research questions
 

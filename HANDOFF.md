@@ -27,6 +27,14 @@ absence, and they must not claim whole-device recovery.
 
 ## Current engineering direction
 
+The next planned work is a reproducible benchmark under
+[ADR 0124](docs/adrs/0124-exact-video-performance-direction.md). Compare
+optimized per-frame SHA-256 and bounded parallel fingerprinting independently
+and together. The [synthetic experiment](docs/RESEARCH.md#exact-video-fingerprinting-experiment)
+does not establish a worker default. Preserve the sequential reference,
+cache safety and fresh verification. The [release map](docs/ROADMAP.md#release-map)
+keeps ADR 0122's scheduling order. Later slots are proposals only.
+
 ADR 0109 retains the promoted sequence through v0.7.5 and makes its completion
 a production-readiness reassessment point. The migration runbook now names peak
 capacity, byte versus media-content preservation, protected baselines, separate
