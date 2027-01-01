@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from pymo import validate
+from pymo import cli, validate
 from pymo.action_log import action_log_path
 from pymo.config import load_config
 from pymo.file_safety import FileState
@@ -157,10 +157,11 @@ def test_registered_heif_decoder_invalidates_unsupported_cache(
     registered.pop(".heic", None)
     registered.pop(".heif", None)
     monkeypatch.setattr(Image, "registered_extensions", lambda: registered)
-    assert validate.main([str(tmp_path), "--json"]) == 0
+    # Use the public dispatcher so JSON logging is configured for each call.
+    assert cli.main(["validate", str(tmp_path), "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["health"]["files_with_warnings"] == 1
     registered[".heic"] = "HEIF"
-    assert validate.main([str(tmp_path), "--reuse-validation", "--json"]) == 1
+    assert cli.main(["validate", str(tmp_path), "--reuse-validation", "--json"]) == 1
     report = json.loads(capsys.readouterr().out)
     assert report["cache"]["records_reused"] == 0
     assert report["health"]["files_with_errors"] == 1

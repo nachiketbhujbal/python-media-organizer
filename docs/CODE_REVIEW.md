@@ -1140,3 +1140,8 @@ source archive found an untracked tool settings file. Git's local exclude
 rules alone do not constrain the build backend. Select public project
 paths explicitly and compare archive membership to tracked files before
 accepting a build. The affected trial archive was never published.
+
+**IMAGE-T01 (test isolation, resolved).** A direct validation call inherited
+the preceding command's human console handler. A two-test sequence reproduced
+the capture failure. Exercise both calls through the CLI dispatcher so each
+selects structured output and binds its own capture stream.
