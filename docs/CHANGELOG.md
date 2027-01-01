@@ -4,10 +4,15 @@ All notable changes to `python-media-organizer` will be recorded here.
 
 ## Unreleased
 
+No pending changes.
+
+## 0.7.9 - 2027-01-01
+
 - Give full CI jobs 20 minutes, reduce native setup and reuse isolated test
   fixtures. Report slow modules and require both real cross-filesystem tests
   on Ubuntu, Fedora and macOS. See [ADR 0130](adrs/0130-ci-efficiency.md).
   No changes to the CLI or media processing.
+  [ADR 0131](adrs/0131-v0.7.9-release-truth.md) records release evidence.
 
 ## 0.7.8 - 2027-01-01
 

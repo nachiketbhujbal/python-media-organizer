@@ -65,6 +65,7 @@ places image coverage before the performance line in 0.8.
 records the verified 0.7.8 release.
 [ADR 0130](adrs/0130-ci-efficiency.md) assigns CI work to 0.7.9 and
 protected-extension review to 0.7.10.
+[ADR 0131](adrs/0131-v0.7.9-release-truth.md) records the release checks.
 See the [release map](ROADMAP.md#release-map) for subsequent milestones.
 
 [POLICY_AUTHORING.md](POLICY_AUTHORING.md) describes the released v0.7.1

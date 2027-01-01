@@ -1227,7 +1227,8 @@ and on hosted macOS the workflow attaches a temporary APFS image.
 For local tests set `PYMO_TEST_CROSS_DEVICE_ROOT` to a writable scratch
 directory on a filesystem distinct from pytest temporary storage. An
 invalid override fails the tests. Without one the tests may skip if the
-default is unavailable. See [ADR 0130](docs/adrs/0130-ci-efficiency.md).
+default is unavailable. See [ADR 0130](docs/adrs/0130-ci-efficiency.md) and the
+[0.7.9 release checks](docs/adrs/0131-v0.7.9-release-truth.md).
 
 Every annotated `v*` tag runs a narrower Linux release
 workflow that verifies mainline ancestry, builds both distributions, and
