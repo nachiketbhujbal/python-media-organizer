@@ -8,7 +8,7 @@ ledger, while the changelog and handoff hold the detailed shipped behavior.
 
 ## Release map
 
-**Released through 0.7.6. Next up is 0.7.7.** Finish image coverage before
+**Released through 0.7.7. Next up is 0.7.8.** Finish GIF coverage before
 starting the performance line. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
 sets the sequence below. [ADR 0124](adrs/0124-exact-video-performance-direction.md)
 sets the requirements for optimized hashing and configurable workers.
@@ -32,7 +32,7 @@ Defer an unproven optimization without delaying an independent fix.
 
 | Slot | Focus | Acceptance question |
 | --- | --- | --- |
-| 0.7.7 | HEIC, HEIF and JPEG variants | Can we distinguish genuine HEIC/HEIF, JPEGs with misleading names, supported JFIF and unavailable decoders? Review protected-name policy separately before expanding automatic corrections. |
+| 0.7.7 (released) | HEIC, HEIF and JPEG variants | Distinguish unsupported HEIF, JPEGs with misleading names and supported JFIF. Review protected-name policy separately before expanding automatic corrections. |
 | 0.7.8 | GIF | Can we validate every frame and account for timing, disposal and loops before claiming an exact match? Preserve unsupported cases for review. |
 
 For both patches reconcile inventory, eligible, compared, excluded and
@@ -59,10 +59,10 @@ damaged files. Protected suffix correction remains a separate decision.
 and complete decisions against the reference before considering further
 migrations. Correct misleading diagnostics as soon as practical.
 
-**Optional storage experiment during 0.8.x.** Measure [lossless archive
-trade-offs](RESEARCH.md#archive-intake-and-lossless-storage) on already
-deduplicated data. Keep archive creation independent of the migration path.
-A poor compression result need not delay work on reading existing archives.
+**Archive creation is parked.** The initial results do not justify further
+compression work in 0.8.x. Retain the [research notes](RESEARCH.md#archive-intake-and-lossless-storage)
+in case the storage requirements change. Reading existing archives remains
+a separate future capability.
 
 #### 0.9.x — Native transfer into an empty destination
 
@@ -363,7 +363,7 @@ reviewed unattended-policy authoring before queue orchestration.
 | 0.7.4 | Queue recovery | Resume individual collection jobs without rerunning completed work, define retry and skip policy, and preserve every fresh-evidence boundary. ADR 0118 defines explicit recovery, read retries and refusal of ambiguous partial mutations; ADR 0119 records release evidence. | Released |
 | 0.7.5 | Queue synopsis | Aggregate stable per-collection outcomes into a path-private queue report without allowing one collection's success to mask another's failure or uncertainty. ADR 0120 defines historical reports. ADR 0121 records release evidence. | Released |
 | 0.7.6 | [Read-only collection analysis](adrs/0122-collection-analysis.md) | Inventory arbitrary layouts and report mutually exclusive byte and exact-content extras, scope, time and incomplete evidence. Evaluate one collection at a time. ADR 0123 records release evidence. | Released |
-| 0.7.7 | Still-image coverage | Distinguish HEIC/HEIF, misleading names, supported JPEG variants and decoder limitations. Reconcile comparison coverage. | Candidate |
+| 0.7.7 | [Still-image coverage](adrs/0126-still-image-coverage.md) | Distinguish HEIC/HEIF, misleading names, supported JPEG variants and decoder limitations. Reconcile comparison coverage. [Release evidence](adrs/0127-v0.7.7-release-truth.md). | Released |
 | 0.7.8 | Animated image coverage | Validate GIF frames, account for timing and preserve unsupported inputs for review. | Planned |
 
 The [release map](#release-map) continues with performance in 0.8.x.

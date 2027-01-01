@@ -1145,3 +1145,9 @@ accepting a build. The affected trial archive was never published.
 the preceding command's human console handler. A two-test sequence reproduced
 the capture failure. Exercise both calls through the CLI dispatcher so each
 selects structured output and binds its own capture stream.
+
+Independent Terra Medium review accepted the corrected implementation
+`ad4d5952efc3a2071d003ac3e17213e56ed71d10` after rechecking the final
+test-only and review-ledger changes. The previous review passed 21 focused
+tests. No waiver was used. ADR 0127 records the owner checks and tagged
+distribution verification, including archive membership.

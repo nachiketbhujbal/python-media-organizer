@@ -1043,6 +1043,9 @@ the members or compare their contents against loose media.
 
 ### Optional archive creation
 
+This experiment is parked. Revisit only if storage needs or evidence of
+useful savings change. Reading existing archives is a separate decision.
+
 Evaluate lossless compression separately from media transcoding. Compare
 original loose bytes, uncompressed tar and a tar stream compressed with
 [Zstandard](https://github.com/meta/zstd/blob/dev/programs/zstd.1.md).

@@ -116,7 +116,10 @@ policy authoring, queue planning, sequential execution, explicit recovery
 and combined reporting. [ADR 0121](docs/adrs/0121-v0.7.5-release-truth.md)
 records the queue release checks. Version 0.7.6 adds [read-only collection
 analysis](docs/ANALYSIS.md). [ADR 0123](docs/adrs/0123-v0.7.6-release-truth.md)
-records its release checks. Review one collection at a time before live use.
+records its release checks. Version 0.7.7 adds still-image coverage and
+distinguishes JPEGs with misleading names from unsupported HEIF containers.
+See [ADR 0127](docs/adrs/0127-v0.7.7-release-truth.md) for release evidence.
+Review one collection at a time before live use.
 Follow the [readiness checklist](docs/MIGRATION.md#production-readiness-checklist)
 for peak space, byte-distinct metadata variants, protected baselines, initial
 copying, fresh preservation checks, and operator-managed cleanup. Further
@@ -465,8 +468,9 @@ same-filesystem managed quarantine and closes the version 0.6 line. Version
 0.7.1 then adds reviewed authoring for the strict unattended policy that the
 one-command executor already consumes. Versions 0.7.2 through 0.7.5 deliver the
 sequential manifest-backed queue. Version 0.7.6 adds read-only collection
-analysis. The [release map](docs/ROADMAP.md#release-map) places image
-coverage next, then performance, native transfer and collection maintenance.
+analysis. Version 0.7.7 adds still-image checks and JPEG alias coverage.
+The [release map](docs/ROADMAP.md#release-map) places GIF coverage next,
+then performance, native transfer and collection maintenance.
 
 ### Author a reviewed unattended policy
 
