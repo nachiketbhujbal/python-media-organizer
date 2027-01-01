@@ -471,9 +471,10 @@ same-filesystem managed quarantine and closes the version 0.6 line. Version
 one-command executor already consumes. Versions 0.7.2 through 0.7.5 deliver the
 sequential manifest-backed queue. Version 0.7.6 adds read-only collection
 analysis. Version 0.7.7 adds still-image checks and JPEG alias coverage.
-Version 0.7.8 adds exact GIF playback checks. The
-[release map](docs/ROADMAP.md#release-map) places protected extension
-correction next, then performance, native transfer and collection maintenance.
+Version 0.7.8 adds exact GIF playback checks. Version 0.7.10 adds canonical
+extension spelling and verified corrections for protected names. The
+[release map](docs/ROADMAP.md#release-map) covers performance, native
+transfer and collection maintenance.
 
 ### Author a reviewed unattended policy
 
@@ -807,7 +808,8 @@ decoder. A JPEG under either name produces an extension mismatch warning.
 If Pillow cannot identify a recognized HEIF container and no HEIF decoder
 is registered, validation reports `unsupported_image_format`. The content
 remains unverified. No codec is installed automatically. The extension
-correction command still protects both names. Validation cache algorithms
+correction command protects genuine containers and permits only fully
+verified JPEG or GIF data under these names. Validation cache algorithms
 advance to v4. Historical v1 through v3 entries remain readable but stale.
 
 Both validation profiles check GIF structure through the trailer and load
@@ -861,7 +863,32 @@ consumes no validation cache evidence. Video correction requires at least one
 video stream, an integer content-probe score from 50 through 100, a well-formed
 family, and a packaged canonical mapping.
 
-Valid synonyms such as `.jpeg` remain unchanged. TIFF-derived image containers
+By default, a valid alternative is normalized to its canonical lowercase
+spelling. For example, `.JPEG`, `.jpe`, `.jfif` and `.JPG` become `.jpg`.
+A verified `.GIF` becomes `.gif`. The same rule applies to mapped video
+families, so a confirmed MPEG transport stream named `.mts` becomes `.ts`.
+Preview counts distinguish spelling changes from false or missing extensions.
+If the target already exists, the command reserves a numbered name. A
+case-only change on a case-insensitive drive must resolve to a single entry
+and preserve the exact intended spelling through apply and undo.
+
+To keep valid aliases and capitalization, add `--preserve-valid-extensions`
+to both preview and apply. For a collection or migration, use the same
+preference in the working collection's `.pymo.toml` or an explicit config.
+
+```toml
+version = 1
+
+[extension_correction]
+preserve_valid_extensions = true
+```
+
+Both modes correct a misleading `.heic` or `.heif` only for JPEG or GIF
+with matching signature and fresh full decode, including all animation
+frames. Genuine HEIF containers, conflicting evidence and damaged inputs
+stay untouched. See [ADR 0133](docs/adrs/0133-canonical-extensions.md).
+
+TIFF-derived image containers
 and camera raw extensions are protected because Pillow's TIFF identity cannot
 select a truthful suffix. Shared MOV/MP4/3GP and Matroska/WebM families,
 audio-capable ASF/Ogg/RealMedia families, raw MPEG elementary streams, weak

@@ -187,13 +187,15 @@ def test_image_correction_is_preview_first_logged_and_reversible(
     assert not target.exists()
 
 
-def test_valid_jpeg_synonyms_remain_unchanged(tmp_path: Path, run_script) -> None:
+def test_valid_jpeg_synonyms_can_be_preserved(tmp_path: Path, run_script) -> None:
     root = tmp_path / "collection"
     root.mkdir()
     jpeg = root / "photo.jpeg"
     Image.new("RGB", (2, 2), "red").save(jpeg, format="JPEG")
 
-    result = run_script("correct_extensions.py", root, "--apply")
+    result = run_script(
+        "correct_extensions.py", root, "--apply", "--preserve-valid-extensions"
+    )
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Corrected 0 media extension(s)" in result.stdout
@@ -539,3 +541,175 @@ def test_final_verification_reports_a_missing_target(tmp_path: Path) -> None:
     assert correct_extensions.verify_correction_plan(root, analysis.plan) == (
         analysis.plan[0],
     )
+
+
+def test_canonical_extensions_round_trip_and_idempotence(tmp_path, run_script):
+    cases = {
+        "a.JPEG": ("JPEG", "a.jpg"),
+        "b.jpe": ("JPEG", "b.jpg"),
+        "c.jFiF": ("JPEG", "c.jpg"),
+        "d.JPG": ("JPEG", "d.jpg"),
+        "e.GIF": ("GIF", "e.gif"),
+        "f.PnG": ("PNG", "f.png"),
+        "g.heif": ("JPEG", "g.jpg"),
+        "h.HEIC": ("GIF", "h.gif"),
+    }
+    for name, (fmt, _) in cases.items():
+        Image.new("RGB", (4, 4), "red").save(tmp_path / name, fmt)
+    log = action_log_path(tmp_path)
+
+    def media():
+        return {p.name: p.read_bytes() for p in tmp_path.iterdir() if p != log}
+
+    original = media()
+    preview = run_script("correct_extensions.py", tmp_path)
+    assert preview.returncode == 0
+    assert (
+        "Would correct 2 media extension(s) and normalize 6 valid extension(s)."
+        in preview.stdout
+    )
+    assert "would normalize extension" in preview.stdout
+    assert media() == original and not log.exists()
+    applied = run_script("correct_extensions.py", tmp_path, "--apply")
+    assert applied.returncode == 0, applied.stdout + applied.stderr
+    assert (
+        "Corrected 2 media extension(s) and normalized 6 valid extension(s)."
+        in applied.stdout
+    )
+    assert media() == {target: original[name] for name, (_, target) in cases.items()}
+    history = log.read_bytes()
+    again = run_script("correct_extensions.py", tmp_path, "--apply")
+    assert again.returncode == 0 and "Already truthful: 8" in again.stdout
+    assert log.read_bytes() == history
+    undone = run_script("correct_extensions.py", tmp_path, "--undo", "--apply")
+    assert undone.returncode == 0, undone.stdout + undone.stderr
+    assert media() == original and log.read_bytes().startswith(history)
+
+
+def test_preserve_configuration_keeps_case_and_allows_real_fixes(tmp_path, run_script):
+    (tmp_path / ".pymo.toml").write_text(
+        "version = 1\n[extension_correction]\npreserve_valid_extensions = true\n"
+    )
+    for name in ["a.JPEG", "b.JPG", "c.heic"]:
+        Image.new("RGB", (3, 3)).save(tmp_path / name, "JPEG")
+    result = run_script("correct_extensions.py", tmp_path, "--apply")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (
+        "Corrected 1 media extension(s) and normalized 0 valid extension(s)."
+        in result.stdout
+    )
+    assert {"a.JPEG", "b.JPG", "c.jpg"} <= set(os.listdir(tmp_path))
+    assert (
+        run_script(
+            "correct_extensions.py", tmp_path, "--undo", "--preserve-valid-extensions"
+        ).returncode
+        == 2
+    )
+
+
+def test_protected_names_require_matching_signature_and_complete_decode(
+    tmp_path, monkeypatch
+):
+    jpeg = tmp_path / "mismatch.heic"
+    Image.new("RGB", (4, 4)).save(jpeg, "JPEG")
+    monkeypatch.setattr(correct_extensions, "inspect_image_format", lambda fd: "GIF")
+    result = correct_extensions.analyze_corrections(tmp_path, load_config(tmp_path))
+    assert result.uninspectable == 1 and not result.plan
+
+
+def test_protected_bad_or_unrelated_content_stays_untouched(tmp_path, run_script):
+    (tmp_path / "real.heic").write_bytes(b"\0\0\0\x18ftypheic\0\0\0\0mif1heic")
+    (tmp_path / "text.heif").write_text("ordinary text")
+    for suffix, fmt in [("heif", "PNG"), ("dng", "JPEG"), ("tif", "GIF")]:
+        Image.new("RGB", (2, 2)).save(tmp_path / f"protected.{suffix}", fmt)
+    make_truncated_image(tmp_path / "bad.heic", "JPEG")
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    result = run_script("correct_extensions.py", tmp_path, "--apply")
+    assert result.returncode == 0
+    assert (
+        "Corrected 0 media extension(s) and normalized 0 valid extension(s)."
+        in result.stdout
+    )
+    assert "could not be inspected conclusively" in result.stdout
+    assert before == {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+
+
+def test_video_alias_requires_reviewed_family_and_obeys_opt_out(tmp_path, run_script):
+    src = tmp_path / "stream.MTS"
+    make_transport_stream(src)
+    original = src.read_bytes()
+    keep = run_script(
+        "correct_extensions.py", tmp_path, "--preserve-valid-extensions", "--apply"
+    )
+    assert keep.returncode == 0 and src.read_bytes() == original
+    result = run_script("correct_extensions.py", tmp_path, "--apply")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (
+        "Corrected 0 media extension(s) and normalized 1 valid extension(s)."
+        in result.stdout
+    )
+    assert (tmp_path / "stream.ts").read_bytes() == original
+
+
+def test_case_collision_never_adopts_an_independent_name(tmp_path, run_script):
+    source, occupied = tmp_path / "photo.JPG", tmp_path / "photo.jpg"
+    Image.new("RGB", (5, 4)).save(source, "JPEG")
+    if occupied.exists():
+        # The single-entry branch is exercised on case-insensitive volumes.
+        assert correct_extensions.sole_suffix_spelling(source, occupied)
+        assert not correct_extensions.sole_suffix_spelling(occupied, source)
+        return
+    os.link(source, occupied)
+    before = occupied.read_bytes()
+    result = run_script("correct_extensions.py", tmp_path, "--apply")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert occupied.read_bytes() == (tmp_path / "photo (1).jpg").read_bytes() == before
+    assert not source.exists()
+    assert (
+        run_script("correct_extensions.py", tmp_path, "--undo", "--apply").returncode
+        == 0
+    )
+    assert source.samefile(occupied)
+
+
+def test_renamed_suffix_must_not_enter_ignored_scope(tmp_path):
+    (tmp_path / ".pymo.toml").write_text('version = 1\n[ignore]\nfiles = ["*.jpg"]\n')
+    source = tmp_path / "name.jpeg"
+    Image.new("RGB", (4, 4)).save(source, "JPEG")
+    assert correct_extensions.main([str(tmp_path), "--apply"]) == 1
+    assert source.exists() and not action_log_path(tmp_path).exists()
+
+
+def test_multiple_case_variants_reserve_distinct_targets(tmp_path, run_script):
+    upper, mixed = tmp_path / "n.JPG", tmp_path / "n.Jpg"
+    Image.new("RGB", (2, 2), "red").save(upper, "JPEG")
+    if mixed.exists():
+        # The filesystem cannot hold both names. Verify the single folded
+        # entry still reserves the canonical spelling against a second alias.
+        mixed = tmp_path / "n.jpeg"
+    Image.new("RGB", (2, 2), "blue").save(mixed, "JPEG")
+    expected = sorted([upper.read_bytes(), mixed.read_bytes()])
+    result = run_script("correct_extensions.py", tmp_path, "--apply")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert {"n.jpg", "n (1).jpg"} <= set(os.listdir(tmp_path))
+    assert sorted(p.read_bytes() for p in tmp_path.glob("*.jpg")) == expected
+    assert (
+        run_script("correct_extensions.py", tmp_path, "--undo", "--apply").returncode
+        == 0
+    )
+    assert {upper.name, mixed.name} <= set(os.listdir(tmp_path))
+
+
+def test_ambiguous_content_cannot_be_overridden_with_generic_mime(
+    tmp_path, monkeypatch
+):
+    source = tmp_path / "input.heic"
+    Image.new("RGB", (2, 2)).save(source, "JPEG")
+    (tmp_path / ".pymo.toml").write_text(
+        'version = 1\n[classification]\ngeneric_mime_types = ["image/png"]\n'
+    )
+    monkeypatch.setattr(
+        correct_extensions.Classifier, "classify", lambda *_: ("picture", "image/png")
+    )
+    result = correct_extensions.analyze_corrections(tmp_path, load_config(tmp_path))
+    assert not result.plan and result.uninspectable == 1

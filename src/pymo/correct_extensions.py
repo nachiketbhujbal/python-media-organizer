@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Correct provably false media extensions without changing file bytes."""
+"""Correct and normalize verified media extensions without changing file bytes."""
 
 from __future__ import annotations
 
@@ -34,8 +34,15 @@ from pymo.extension_truth import (
     ExtensionEvidenceError,
     inspect_image_format,
     inspect_video_container,
+    protected_image_signature,
 )
-from pymo.file_safety import FileChangedError, FileState, open_stable_file
+from pymo.file_safety import (
+    FileChangedError,
+    FileState,
+    open_stable_file,
+    sole_suffix_spelling,
+    suffix_case_change,
+)
 from pymo.logging_config import emit as print
 from pymo.migration.outcome import (
     MigrationOutcomeError,
@@ -61,6 +68,7 @@ class CorrectionRecord:
     kind: str
     state: FileState
     byte_sha256: str
+    normalization: bool
 
 
 @dataclass(frozen=True)
@@ -73,11 +81,47 @@ class CorrectionAnalysis:
     ignored: tuple[Path, ...]
     classifier_warning: str | None
 
+    @property
+    def normalizations(self) -> int:
+        return sum(record.normalization for record in self.plan)
+
 
 def _policy_for_image(
-    descriptor: int, formats: Mapping[str, tuple[str, ...]]
+    descriptor: int, config: PymoConfig, suffix: str, mime_type: str
 ) -> tuple[str, ...] | None:
-    return formats.get(inspect_image_format(descriptor))
+    policy = config.extension_correction
+    if suffix in policy.protected_source_extensions:
+        if suffix not in {".heic", ".heif"}:
+            return None
+        signature = protected_image_signature(descriptor)
+        if signature is None:
+            return None
+        if mime_type not in {
+            "unknown",
+            "application/octet-stream",
+            f"image/{signature.lower()}",
+        }:
+            raise ExtensionEvidenceError("conflicting protected image type")
+        if inspect_image_format(descriptor) != signature:
+            raise ExtensionEvidenceError("conflicting protected image decode")
+        return policy.image_formats.get(signature)
+    return policy.image_formats.get(inspect_image_format(descriptor))
+
+
+def _correction_target(
+    path: Path, canonical: str, occupied: set[str], claimed_case_slots: set[str]
+) -> Path:
+    desired = path.with_suffix(canonical)
+    # The original already reserves this folded slot. An independent target,
+    # even a hard link to the same bytes, must still use collision numbering.
+    if (
+        suffix_case_change(path, desired)
+        and path_key(desired) not in claimed_case_slots
+        and (not os.path.lexists(desired) or sole_suffix_spelling(path, desired))
+    ):
+        claimed_case_slots.add(path_key(desired))
+        return desired
+    return available_target(desired, occupied)
 
 
 def _policy_for_video(
@@ -95,12 +139,18 @@ def analyze_corrections(
     ffprobe_path: Path | None = None,
     *,
     show_progress: bool = True,
+    preserve_valid_extensions: bool = False,
 ) -> CorrectionAnalysis:
     """Discover and inspect a complete collection without mutating it."""
 
     paths, skipped_links, ignored = discover_files(root, config)
+    preserve = (
+        preserve_valid_extensions
+        or config.extension_correction.preserve_valid_extensions
+    )
     classifier = Classifier(config.classification)
     occupied = {path_key(path) for path in paths}
+    claimed_case_slots: set[str] = set()
     plan: list[CorrectionRecord] = []
     already_truthful = 0
     unsupported_or_ambiguous = 0
@@ -112,27 +162,26 @@ def analyze_corrections(
 
     if show_progress:
         print(f"Inspecting extension truth for {len(paths)} file(s) in {root}")
-    for path in paths:
+    for path in sorted(paths, key=lambda p: (path_key(p), str(p))):
         try:
             state = FileState.capture(path)
             with open_stable_file(
                 root, path, state, "extension correction"
             ) as descriptor:
-                kind, _ = classifier.classify(path, descriptor)
+                kind, mime_type = classifier.classify(path, descriptor)
+                suffix = path.suffix.casefold()
                 accepted: tuple[str, ...] | None = None
                 inspection_failed = False
                 try:
-                    if (
-                        kind in {"picture", "video"}
-                        and path.suffix.casefold()
-                        in config.extension_correction.protected_source_extensions
-                    ):
-                        pass
-                    elif kind == "picture":
+                    if kind == "picture":
                         accepted = _policy_for_image(
-                            descriptor, config.extension_correction.image_formats
+                            descriptor, config, suffix, mime_type
                         )
-                    elif kind == "video":
+                    elif (
+                        kind == "video"
+                        and suffix
+                        not in config.extension_correction.protected_source_extensions
+                    ):
                         if ffprobe is None:
                             ffprobe = resolve_executable(ffprobe_path, "ffprobe")
                         accepted = _policy_for_video(
@@ -148,12 +197,18 @@ def analyze_corrections(
                         pass
                     elif accepted is None:
                         unsupported_or_ambiguous += 1
-                    elif path.suffix.casefold() in accepted:
+                    elif path.suffix == accepted[0] or (
+                        preserve and suffix in accepted
+                    ):
                         already_truthful += 1
                     else:
-                        target = available_target(
-                            path.with_suffix(accepted[0]), occupied
+                        target = _correction_target(
+                            path, accepted[0], occupied, claimed_case_slots
                         )
+                        if config.ignores_file(target, root):
+                            raise CorrectionAnalysisError(
+                                "correction would enter ignored scope"
+                            )
                         digest = sha256_descriptor(descriptor)
                         plan.append(
                             CorrectionRecord(
@@ -162,6 +217,7 @@ def analyze_corrections(
                                 kind=kind,
                                 state=state,
                                 byte_sha256=digest,
+                                normalization=suffix in accepted,
                             )
                         )
         except FileChangedError as error:
@@ -250,11 +306,13 @@ def verify_correction_plan(
 ) -> tuple[CorrectionRecord, ...]:
     failures: list[CorrectionRecord] = []
     for record in plan:
-        if os.path.lexists(record.source) or record.target.is_symlink():
-            failures.append(record)
-            continue
         try:
             current = FileState.capture(record.target)
+            if os.path.lexists(record.source) and not sole_suffix_spelling(
+                record.target, record.source
+            ):
+                failures.append(record)
+                continue
             if (
                 current.device != record.state.device
                 or current.inode != record.state.inode
@@ -267,12 +325,19 @@ def verify_correction_plan(
             ) as descriptor:
                 if sha256_descriptor(descriptor) != record.byte_sha256:
                     failures.append(record)
-        except FileChangedError:
+        except (FileChangedError, OSError):
             failures.append(record)
     return tuple(failures)
 
 
-def report_evidence_counts(analysis: CorrectionAnalysis) -> None:
+def report_evidence_counts(analysis: CorrectionAnalysis, *, apply: bool) -> None:
+    normalized = analysis.normalizations
+    corrected = len(analysis.plan) - normalized
+    verb = "Corrected" if apply else "Would correct"
+    operation = "normalized" if apply else "normalize"
+    print(
+        f"\n{verb} {corrected} media extension(s) and {operation} {normalized} valid extension(s)."
+    )
     print(f"Already truthful: {analysis.already_truthful} media file(s).")
     print(
         "Unsupported or ambiguous extension evidence: "
@@ -287,7 +352,7 @@ def report_evidence_counts(analysis: CorrectionAnalysis) -> None:
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Correct confidently identified false media extensions."
+        description="Correct false extensions and normalize verified media to canonical lowercase extensions."
     )
     parser.add_argument(
         "folder", type=Path, help="collection directory whose extensions to check"
@@ -306,10 +371,18 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument("--ffprobe", type=Path, help="explicit ffprobe executable path")
+    parser.add_argument(
+        "--preserve-valid-extensions",
+        action="store_true",
+        help="keep valid aliases and capitalization while correcting false extensions",
+    )
     add_config_argument(parser)
     add_show_ignored_argument(parser)
     add_outcome_argument(parser)
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.undo and args.preserve_valid_extensions:
+        parser.error("--preserve-valid-extensions cannot be combined with --undo")
+    return args
 
 
 def _write_migration_outcome(
@@ -379,7 +452,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Cannot use configuration: {error}", file=sys.stderr)
         return 2
     try:
-        analysis = analyze_corrections(root, config, args.ffprobe)
+        analysis = analyze_corrections(
+            root,
+            config,
+            args.ffprobe,
+            preserve_valid_extensions=args.preserve_valid_extensions,
+        )
     except VideoInspectionError as error:
         print(str(error), file=sys.stderr)
         return 2
@@ -390,9 +468,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if analysis.classifier_warning:
         print(f"Warning: {analysis.classifier_warning}")
     for record in analysis.plan:
+        verb = "normalize" if record.normalization else "correct"
         print(
             f"\n{record.kind.upper()}\n"
-            f"  {'correct extension' if args.apply else 'would correct extension'}: "
+            f"  {'' if args.apply else 'would '}{verb} extension: "
             f"{record.source}\n"
             f"  to: {record.target}"
         )
@@ -406,8 +485,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"\n{message}" if number == 0 else message)
 
     if not args.apply:
-        print(f"\nWould correct {len(analysis.plan)} media extension(s).")
-        report_evidence_counts(analysis)
+        report_evidence_counts(analysis, apply=False)
         if analysis.plan:
             print("Dry run only. Add --apply after reviewing this list.")
         return _write_migration_outcome(
@@ -430,8 +508,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     if not analysis.plan:
-        print("\nCorrected 0 media extension(s).")
-        report_evidence_counts(analysis)
+        report_evidence_counts(analysis, apply=True)
         return _write_migration_outcome(
             args.migration_outcome,
             root,
@@ -454,8 +531,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     failures = verify_correction_plan(root, analysis.plan)
-    print(f"\nCorrected {len(analysis.plan)} media extension(s).")
-    report_evidence_counts(analysis)
+    report_evidence_counts(analysis, apply=True)
     print(f"Action log: {log_path}")
     if failures:
         print("\nExtension-correction verification needs attention:")

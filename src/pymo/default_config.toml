@@ -129,10 +129,11 @@ generic_mime_types = [
 ".webm" = ["matroska,webm"]
 ".wmv" = ["asf", "asf_o"]
 
-# Extension correction is packaged-only. The first extension is canonical;
-# later entries are accepted synonyms that must remain unchanged. Formats and
+# Only the preservation preference is user-adjustable. The first extension
+# is canonical. Later entries are valid alternatives. Formats and
 # shared demuxer families without one defensible canonical suffix are omitted.
 [extension_correction]
+preserve_valid_extensions = false
 protected_image_extensions = [
     ".cr2",
     ".cr3",

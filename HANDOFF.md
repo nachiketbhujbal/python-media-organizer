@@ -27,6 +27,15 @@ absence, and they must not claim whole-device recovery.
 
 ## Current engineering direction
 
+Version 0.7.10 implements [ADR 0133](docs/adrs/0133-canonical-extensions.md).
+Canonical lowercase extensions are the default for verified mapped formats.
+Use `correct-extensions --preserve-valid-extensions` or configure
+`extension_correction.preserve_valid_extensions = true` to keep valid
+spellings. Correction of HEIC/HEIF names requires JPEG or GIF signature
+and matching complete decode. Verify exact directory spelling for case-only
+changes, including recovery. Human summaries split the two operations.
+Migration evidence keeps its existing combined file count.
+
 Version 0.7.9 is released and installed.
 [ADR 0131](docs/adrs/0131-v0.7.9-release-truth.md) records 1,012 passing
 tests on each platform and the verified tag and distributions.
@@ -34,7 +43,6 @@ Hosted CI follows
 [ADR 0130](docs/adrs/0130-ci-efficiency.md). Full jobs use a 20-minute
 budget, report timing and require both cross-filesystem tests. See
 [local test setup](README.md#tests) for the storage override.
-Protected-name correction moves to 0.7.10.
 
 Version 0.7.8 is released and installed under [ADR 0128](docs/adrs/0128-gif-playback.md).
 [ADR 0129](docs/adrs/0129-v0.7.8-release-truth.md) records 1,001 passing
@@ -50,8 +58,8 @@ Version 0.7.7 introduced still-image coverage.
 Validation distinguishes unsupported HEIF containers, damaged JPEGs and
 mismatched names. It introduced v3 validation evidence. The finder
 includes JPE and JFIF and reports exclusions separately from skips. HEIC and
-HEIF remain protected from extension correction and excluded from default
-duplicate selection. See the
+HEIF names stay excluded from default duplicate selection. See ADR 0133
+for the correction exception. See the
 [release map](docs/ROADMAP.md#release-map) and
 [ADR 0125](docs/adrs/0125-image-coverage-before-performance.md).
 
@@ -973,7 +981,8 @@ forward command. It contains the default ignore patterns, classification
 extensions and MIME policies, rename noise tokens, image-inspection
 extensions, video decode timeout, scan worker count, and progress interval.
 Packaged-only correction maps name one canonical extension followed by accepted
-synonyms for reviewed Pillow formats and unambiguous ffprobe families. Exact
+synonyms for reviewed Pillow formats and unambiguous ffprobe families.
+The boolean preservation setting controls spelling only. Exact
 mapped-or-protected coverage prevents a newly classified extension or video
 family from silently gaining mutation authority.
 Collection
