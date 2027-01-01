@@ -27,15 +27,20 @@ absence, and they must not claim whole-device recovery.
 
 ## Current engineering direction
 
+The 0.7.8 candidate uses [ADR 0128](docs/adrs/0128-gif-playback.md).
+`gif_content.py` checks the stream and loads every frame for validation,
+extension correction and comparison. Use displayed-pixel v2 and validation
+v4. Plan protected-name correction in 0.7.9 before performance work.
+
 Version 0.7.7 is released and installed.
 [ADR 0126](docs/adrs/0126-still-image-coverage.md) records the behavior.
 [ADR 0127](docs/adrs/0127-v0.7.7-release-truth.md) records the verified release,
 968 passing tests and the source archive membership check.
 Validation distinguishes unsupported HEIF containers, damaged JPEGs and
-mismatched names. Both validation profiles now use v3 evidence. The finder
+mismatched names. It introduced v3 validation evidence. The finder
 includes JPE and JFIF and reports exclusions separately from skips. HEIC and
 HEIF remain protected from extension correction and excluded from default
-duplicate selection. Follow with GIF coverage in 0.7.8. See the
+duplicate selection. See the
 [release map](docs/ROADMAP.md#release-map) and
 [ADR 0125](docs/adrs/0125-image-coverage-before-performance.md).
 
@@ -1103,7 +1108,9 @@ require, inspect, create, validate, or modify `vids` or `dups/vids`.
 
 It uses Pillow to apply EXIF orientation, convert to RGBA, and SHA-256 hash
 dimensions plus decoded displayed pixels. Filenames and metadata do not affect
-equivalence. Animated, multi-page, unreadable, and unsafe inputs are skipped.
+still-image equivalence. Supported GIF animations additionally bind playback
+controls and every rendered frame. Other multi-frame, unreadable and unsafe
+inputs are skipped.
 Every candidate is opened through a no-follow descriptor relative to the
 collection root. Pillow receives a non-owning binary stream over that pinned
 descriptor, and both the descriptor and pathname are revalidated after pixel

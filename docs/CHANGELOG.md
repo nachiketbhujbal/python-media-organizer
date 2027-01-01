@@ -4,7 +4,12 @@ All notable changes to `python-media-organizer` will be recorded here.
 
 ## Unreleased
 
-No pending changes.
+- Validate complete GIF streams and decode every frame under both profiles.
+  Compare supported animations by ordered pixels and playback controls.
+  Skip unsupported playback and preserve separate byte accounting.
+- Require complete GIF evidence for extension correction. Preserve normal
+  collection naming and undo. Advance displayed-pixel evidence to v2 and
+  validation evidence to v4. See [ADR 0128](adrs/0128-gif-playback.md).
 
 ## 0.7.7 - 2027-01-01
 

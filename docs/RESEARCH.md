@@ -945,8 +945,19 @@ decoder evidence. Synthetic cases include JPEG data with a HEIF suffix,
 truncated JPEGs, distinct encodings with equal pixels and unavailable decoder
 registration. A locally generated HEIC color tile also exercised the missing
 decoder path. A generic HEIF container signature establishes no claim about
-its frames. Native HEIF decoding, expanding protected suffix correction and
-animated comparison require separate evidence.
+its frames. Native HEIF decoding and expanding protected suffix correction
+require separate evidence.
+
+## GIF playback
+
+Synthetic images showed why decoder success alone is insufficient. Pillow
+could display a final frame without the last compressed byte. Check the
+end code, expansion length and trailer independently. FFmpeg-generated
+sequences also demonstrated a single zero padding byte after a byte-aligned
+end code. Preserve that case. Bind the original per-frame controls because
+a decoder can carry a previous disposal method into a frame marked zero.
+See [ADR 0128](adrs/0128-gif-playback.md) and the
+[GIF89a specification](https://www.w3.org/Graphics/GIF/spec-gif89a.txt).
 
 ## Exact video fingerprinting experiment
 

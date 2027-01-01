@@ -153,17 +153,31 @@ def test_omissions_are_visible(tmp_path):
     assert value["duplicates"]["byte_identical"] is None
 
 
-def test_uninspectable_content_is_not_complete(tmp_path):
+def test_animated_png_remains_unassessed(tmp_path):
     for i in (1, 2):
         im = Image.new("RGB", (3, i))
         im.save(
-            tmp_path / f"{i}.gif",
+            tmp_path / f"{i}.png",
             save_all=True,
             append_images=[Image.new("RGB", (3, i), "red")],
         )
     value = run(tmp_path, "--full", status=1)
     assert value["inventory"]["complete"]
     assert value["duplicates"]["unassessed_versions"] == {"picture_uninspectable": 2}
+
+
+def test_gif_content_and_byte_extras_stay_separate(tmp_path):
+    for i in range(3):
+        Image.new("RGB", (3, 4), "blue").save(
+            tmp_path / f"{i}.gif",
+            save_all=True,
+            append_images=[Image.new("RGB", (3, 4), "red")],
+            comment=b"note" if i == 2 else b"",
+        )
+    result = run(tmp_path, "--full")
+    assert result["status"] == "complete"
+    assert result["duplicates"]["byte_identical"]["picture"]["files"] == 1
+    assert result["duplicates"]["content_only"]["picture"]["files"] == 1
 
 
 def test_unstable_byte_and_late_changes(tmp_path, monkeypatch):

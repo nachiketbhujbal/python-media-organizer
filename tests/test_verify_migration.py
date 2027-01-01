@@ -883,6 +883,34 @@ def test_jpeg_synonyms_cover_pixels_without_proving_file_bytes(tmp_path: Path) -
     assert report["preservation"]["by_layer"]["exact_bytes"] == 0
 
 
+@pytest.mark.parametrize("delay", [30, 50])
+def test_gif_playback_is_fresh_separate_evidence(tmp_path, delay):
+    source, destination = tmp_path / "source", tmp_path / "destination"
+    for root, timing, comment in [
+        (source, 30, b"source"),
+        (destination, delay, b"copy"),
+    ]:
+        root.mkdir()
+        Image.new("RGB", (3, 4), "red").save(
+            root / "media.gif",
+            save_all=True,
+            append_images=[Image.new("RGB", (3, 4), "blue")],
+            duration=[10, timing],
+            loop=0,
+            comment=comment,
+        )
+    before = files_under(source), files_under(destination)
+    result = run_verify(source, destination, "--json")
+    assert result.returncode == (0 if delay == 30 else 1), result.stderr
+    report = json.loads(result.stdout)
+    assert report["coverage"]["missing_unique_streams"] == 1
+    assert report["preservation"]["by_layer"]["exact_displayed_images"] == int(
+        delay == 30
+    )
+    assert report["preservation"]["by_layer"]["exact_bytes"] == 0
+    assert (files_under(source), files_under(destination)) == before
+
+
 def test_different_displayed_pixels_are_reported_separately_from_missing_bytes(
     tmp_path: Path,
 ) -> None:

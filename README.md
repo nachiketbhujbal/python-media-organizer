@@ -579,9 +579,10 @@ the byte contract.
 Version 0.5.1 adds a separate exact-image layer for source byte
 identities that are absent from the destination. Eligible still images are
 freshly decoded, EXIF-oriented, converted to RGBA, and compared by dimensions
-plus every displayed pixel under `displayed-pixels-rgba-v1`. This can account
+plus every displayed pixel under `displayed-pixels-rgba-v2`. This can account
 for a metadata-varied or losslessly re-encoded image without claiming its
-original metadata, encoding, container, or file bytes survived. Animated,
+original metadata, encoding, container, or file bytes survived. Supported
+GIFs use the complete playback checks below. Other animated,
 multi-page, unsafe, unreadable, changing, unsupported, and merely similar
 images never receive an exact-content match. Candidate eligibility uses the
 configured exact-image extensions.
@@ -804,7 +805,14 @@ If Pillow cannot identify a recognized HEIF container and no HEIF decoder
 is registered, validation reports `unsupported_image_format`. The content
 remains unverified. No codec is installed automatically. The extension
 correction command still protects both names. Validation cache algorithms
-advance to v3. Historical v1 and v2 entries remain readable but stale.
+advance to v4. Historical v1 through v3 entries remain readable but stale.
+
+Both validation profiles check GIF structure through the trailer and load
+every declared frame. A damaged later frame is an error. Unsupported
+playback controls produce a warning and prevent an exact match or extension
+correction. A fully verified GIF under an eligible misleading extension
+can be corrected to `.gif`. The usual collection rename keeps that suffix
+and preserves the bytes. Both commands retain preview, apply and undo.
 
 A real video whose confidently probed container family disagrees with its
 extension receives the separate warning `container_extension_mismatch`. The
@@ -915,7 +923,10 @@ pymo find-image-duplicates "/path/to/media-collection" --undo --apply
 The image finder applies EXIF orientation, decodes to RGBA, and matches exact
 displayed pixels while ignoring filenames and metadata. It keeps one original
 using deterministic rules and moves extra copies into flat `dups/pics` names
-such as `original_copy(1).jpg`. Animated, multi-page, unreadable, and unsafe
+such as `original_copy(1).jpg`. For [supported GIFs](docs/adrs/0128-gif-playback.md),
+it compares every composited frame in order, including timing, disposal,
+transparency, canvas, frame geometry and loop settings. A matching first
+frame is insufficient. Other animated, multi-page, unreadable, and unsafe
 inputs are skipped conservatively. Pillow reads each candidate through a stable
 no-follow descriptor anchored beneath the collection root, so a concurrent
 pathname or parent-directory swap cannot redirect pixel decoding to unrelated

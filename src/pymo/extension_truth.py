@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from PIL import Image, ImageSequence, UnidentifiedImageError
 
 from pymo.config import canonical_container_family
+from pymo.gif_content import inspect_gif
 
 
 class ExtensionEvidenceError(RuntimeError):
@@ -27,6 +28,11 @@ def inspect_image_format(descriptor: int) -> str:
     """Return one fully decoded Pillow format from a stable descriptor."""
 
     try:
+        gif = inspect_gif(descriptor)
+        if gif is not None:
+            if not gif.supported:
+                raise ExtensionEvidenceError("unsupported GIF playback")
+            return "GIF"
         os.lseek(descriptor, 0, os.SEEK_SET)
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)

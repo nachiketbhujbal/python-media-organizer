@@ -58,6 +58,34 @@ def test_displayed_pixel_cache_requires_exact_runtime(tmp_path: Path) -> None:
     assert load_cached_pixel_hashes(database, "Pillow runtime-b") == {}
 
 
+def test_gif_cache_rejects_old_pixel_evidence_and_reuses_new(tmp_path):
+    pics = tmp_path / "pics"
+    pics.mkdir()
+    path = pics / "animated.gif"
+    Image.new("RGB", (3, 3), "blue").save(
+        path, save_all=True, append_images=[Image.new("RGB", (3, 3), "red")]
+    )
+    database = CollectionLayout(tmp_path).derived_cache
+
+    def inspect():
+        records, _, skips = image_duplicates.inspect_image_paths(
+            tmp_path, [path], 15, database, 32, "Pillow runtime"
+        )
+        assert not skips
+        return records[0]
+
+    first = inspect()
+    assert not first.pixel_hash_cached
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            "UPDATE derived_evidence SET algorithm='displayed-pixels-rgba-v1' WHERE algorithm=?",
+            (IMAGE_PIXEL_ALGORITHM,),
+        )
+    assert not inspect().pixel_hash_cached
+    fresh = inspect()
+    assert fresh.pixel_hash_cached and first.pixel_hash == fresh.pixel_hash
+
+
 def test_image_analysis_reuses_unchanged_hash_and_pixel_evidence(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
