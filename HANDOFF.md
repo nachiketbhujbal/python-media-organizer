@@ -27,7 +27,10 @@ absence, and they must not claim whole-device recovery.
 
 ## Current engineering direction
 
-The 0.7.7 candidate follows [ADR 0126](docs/adrs/0126-still-image-coverage.md).
+Version 0.7.7 is released and installed.
+[ADR 0126](docs/adrs/0126-still-image-coverage.md) records the behavior.
+[ADR 0127](docs/adrs/0127-v0.7.7-release-truth.md) records the verified release,
+968 passing tests and the source archive membership check.
 Validation distinguishes unsupported HEIF containers, damaged JPEGs and
 mismatched names. Both validation profiles now use v3 evidence. The finder
 includes JPE and JFIF and reports exclusions separately from skips. HEIC and
@@ -61,7 +64,7 @@ migration and queue interfaces. See `docs/ANALYSIS.md`. Reassess readiness
 one collection at a time before any production work. ADR 0125 supersedes
 the future scheduling slots in ADR 0122.
 
-Version 0.7.6 is released and installed. ADR 0123 records the corrected
+Version 0.7.6 was released and installed. ADR 0123 records the corrected
 review target, 946 passing tests, protected merge, tag and package checks.
 Pause for joint review before any live collection work. A whole-library
 forecast and scheduling changes are optional. A future CI improvement

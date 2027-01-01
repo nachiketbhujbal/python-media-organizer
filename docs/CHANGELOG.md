@@ -4,6 +4,10 @@ All notable changes to `python-media-organizer` will be recorded here.
 
 ## Unreleased
 
+No pending changes.
+
+## 0.7.7 - 2027-01-01
+
 - Validate JPEG content under HEIC or HEIF names and report mismatches.
   Keep protected suffixes unchanged. Distinguish unavailable HEIF decoding
   from failed JPEG checks. Mark v1 and v2 validation evidence stale.
@@ -12,6 +16,7 @@ All notable changes to `python-media-organizer` will be recorded here.
   See [ADR 0126](adrs/0126-still-image-coverage.md).
 - Restrict source archives to public project files so local settings in
   unrelated directories stay out of builds.
+  See [ADR 0127](adrs/0127-v0.7.7-release-truth.md) for review and release checks.
 
 ## 0.7.6 - 2026-12-31
 
