@@ -33,7 +33,8 @@ optimized per-frame SHA-256 and bounded parallel fingerprinting independently
 and together. The [synthetic experiment](docs/RESEARCH.md#exact-video-fingerprinting-experiment)
 does not establish a worker default. Preserve the sequential reference,
 cache safety and fresh verification. The [release map](docs/ROADMAP.md#release-map)
-keeps ADR 0122's scheduling order. Later slots are proposals only.
+proposes image coverage before a dedicated performance line. ADR 0122's
+numbering still applies pending approval of the proposed reordering.
 
 ADR 0109 retains the promoted sequence through v0.7.5 and makes its completion
 a production-readiness reassessment point. The migration runbook now names peak

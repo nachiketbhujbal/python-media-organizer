@@ -1010,6 +1010,62 @@ harness before using these observations to choose a default.
    Compare supported platforms and independent versus shared storage before
    selecting worker limits. Keep the serial path available.
 
+## Archive intake and lossless storage
+
+**Exploratory only.** Reading an existing archive and creating a new one
+answer independent questions. The current analyzer can count an in-scope
+ZIP as a whole file and identify repeated file bytes. It does not inventory
+the members or compare their contents against loose media.
+
+### Existing archives and unknown files
+
+- Identify recognized containers, unknown data and type disagreements.
+  Preserve the original bytes even if member inspection is unavailable.
+  Keep an opaque file's byte coverage separate from member coverage.
+- Start with opt-in read-only ZIP listings. Report encrypted, unsupported,
+  split, corrupt and nested cases. Treat declared sizes as untrusted.
+  Bound member count, nesting, expanded bytes and elapsed time. Never
+  automatically extract, execute or recursively scan arbitrary contents.
+- A later bounded stream comparison could report exact member matches
+  against loose files. Do not double-count the container and members as
+  physical storage or treat a member match as permission to drop an archive.
+  Any extraction design must refuse escaping paths, links, special files,
+  existing targets and naming collisions.
+
+### Optional archive creation
+
+Evaluate lossless compression separately from media transcoding. Compare
+original loose bytes, uncompressed tar and a tar stream compressed with
+[Zstandard](https://github.com/meta/zstd/blob/dev/programs/zstd.1.md).
+Measure net size **after** duplicate separation, compression and restore
+time, peak space, memory, random access cost and corruption impact.
+
+In a small synthetic check, each row used a separate uncompressed USTAR
+stream with regular files and minimal metadata. Zstandard 1.5.7 read each
+stream from standard input. Percentages below compare the entire compressed
+archive with the sum of the original file lengths, including archive overhead
+in the result. Positive numbers mean fewer bytes.
+
+| Synthetic input | Original bytes | Tar bytes | `--fast=1` bytes | Fast savings | Level 1 savings | Level 3 savings |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Four-second MP4 from the fingerprint test | 2,700,117 | 2,703,360 | 2,698,815 | 0.048% | −0.029% | 0.093% |
+| 12 JPEGs from that repeating test pattern | 1,134,506 | 1,146,880 | 965,722 | 14.877% | 15.538% | 16.079% |
+| 12 JPEGs from synthetic noise | 19,502,805 | 19,517,440 | 19,511,743 | −0.046% | −0.046% | −0.048% |
+
+Both JPEG sets used 1080p, three frames per second and FFmpeg quality 3.
+The noise input used `nullsrc` with `noise=alls=100:allf=t:all_seed=42`.
+Each set contained distinct files. All nine streams decompressed to the
+original tar bytes and all member names and file contents matched. These
+examples show input sensitivity. They do not predict savings on collections,
+prove filesystem metadata recovery or measure throughput.
+
+Before considering an export command, test representative data and a
+verified restore to a separate empty location. Specify manifest coverage,
+metadata limitations, interruption recovery and independent archive parts.
+Retain the originals and report added storage while both copies exist.
+Never credit projected savings as free space or use an archive as automatic
+authority to retire a collection.
+
 ## Open research questions
 
 - Which exact decoded-video normalization is most stable across FFmpeg versions
