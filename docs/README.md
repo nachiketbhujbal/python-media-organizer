@@ -45,8 +45,8 @@ ADR 0086 records that documentation and evidence boundary.
 The resulting operational evidence promotes an operator-first version 0.6
 sequence; ADR 0087 records its original fine-grained progression, and ADR 0105
 ends version 0.6 at same-filesystem operation before continuing
-cross-filesystem movement, queue execution, and measured concurrency in version
-0.7. ADR 0108 inserts reviewed unattended-policy authoring at version 0.7.1
+cross-filesystem movement and queue execution in version 0.7.
+ADR 0108 inserts reviewed unattended-policy authoring at version 0.7.1
 before queue execution. Version 0.6.0 adds only the foreground safe operator
 loop; ADR 0088 records its automatic-success and explicit-checkpoint
 boundaries. Version 0.6.1 adds the explicit terminal-only interactive selector;
@@ -57,8 +57,9 @@ its no-move, no-delete, no-storage-reclamation, and fresh-final-evidence
 boundaries. Version 0.6.9 adds reversible same-filesystem managed quarantine;
 ADR 0106 records its atomic no-replace, journal, undo, and fresh-verification
 boundaries, and ADR 0107 records its post-tag release truth. ADR 0105 records
-the version 0.6 and 0.7 boundary; ADR 0108 records the current version 0.7
-sequence through version 0.7.8.
+the version 0.6 and 0.7 boundary. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
+places image coverage in 0.7.7 and 0.7.8, then performance in 0.8.
+See the [release map](ROADMAP.md#release-map) for subsequent milestones.
 
 [POLICY_AUTHORING.md](POLICY_AUTHORING.md) describes the released v0.7.1
 planning, review, acceptance and authored authority contracts.

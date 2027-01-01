@@ -5,7 +5,8 @@ privacy standards, licensing cautions, and open questions. Work with an
 accepted delivery target is promoted into [ROADMAP.md](ROADMAP.md); shipped
 behavior is recorded in [CHANGELOG.md](CHANGELOG.md).
 
-Research snapshot: **2026-08-29**
+Original research snapshot: **2026-08-29**. Later experiments are dated
+individually.
 
 ## Current decision
 
@@ -809,10 +810,10 @@ manual construction of its private policy from a separately reviewed run. [ADR
 0108](adrs/0108-author-reviewed-unattended-policies-before-queues.md) promotes
 reviewed policy authoring into version 0.7.1 before a queue can depend on those
 policies. ADR 0087 promotes manifest planning through queue reporting and
-measurement before bounded scheduling; ADR 0108 now assigns those units to
-versions 0.7.2 through 0.7.5 and 0.7.7 through 0.7.9 respectively after ADR 0122
-inserted per-collection analysis in 0.7.6. Rescue
-copying remains separate research.
+measurement before bounded scheduling. ADR 0122 inserted per-collection
+analysis in 0.7.6. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
+places image coverage next, followed by measured scheduling in 0.8 and
+verified transfer into an empty destination in 0.9.
 
 ADR 0112 implements the retained-in-place authoring path released in v0.7.1;
 ADR 0113 records its verified release boundary. ADR 0114 implements the v0.7.2
@@ -820,8 +821,7 @@ released queue declaration checks without execution, media/capacity evidence,
 or authority creation; ADR 0115 records the verified release boundary.
 ADR 0116 implements released sequential execution. ADR 0118 implements released
 explicit recovery; ADR 0119 records its release boundary. ADR 0120 defines
-historical queue reports, released under ADR 0121. General rescue copying
-remains research.
+historical queue reports, released under ADR 0121.
 Future managed-quarantine identities cannot be predicted without mutation;
 a compatible authoring contract for that topology remains an explicit open
 question. Existing exact schema-4 quarantine checks are not weakened.
@@ -837,7 +837,7 @@ binding must remain reviewable, and a distinct explicit acceptance step must
 precede unattended use. A stage that cannot be modeled safely makes the plan
 incomplete and cannot receive authority.
 
-The planned queue and the still-unplanned copy workflow must cover:
+Integration of the existing queue and future copy workflow must cover:
 
 - a declarative local manifest of source, unchanged baseline, working target,
   quarantine, and final destination rather than fragile positional queues;
@@ -937,6 +937,133 @@ symlink behavior, host-tool discovery conventions, POSIX portability, and
 conflicting generated settings are all unexamined, and none of them need to be
 settled while a delegating entry point per tool works. Revisit only if a future
 host tool cannot be served that way.
+
+## Exact video fingerprinting experiment
+
+**2026-12-31 · synthetic microbenchmark · pymo 0.7.6 reference**
+
+Can we compute the same exact playback fingerprint faster by changing where
+we hash decoded frames and by processing independent inputs concurrently?
+[ADR 0124](adrs/0124-exact-video-performance-direction.md) selects this
+combination for further engineering. The shipped implementation is unchanged.
+
+### Method
+
+- One eight-core Apple M1, FFmpeg 9.0.1, local temporary storage. Generate
+  four seconds of FFmpeg `testsrc2` at 1920 × 1080 and 30 fps, encoded with
+  libx264's veryfast preset, and silent 48 kHz stereo AAC. Reuse the same
+  encoded input for each job. Each job opens its own descriptor and actually
+  decodes the clip. The experiment calls fingerprint primitives directly.
+- The reference runs FFmpeg's SHA-256 `framehash` over normalized RGBA frames.
+  The prototype streams the same raw frames into a reusable buffer and hashes
+  each with Python's `hashlib.sha256`. It reads packet times, durations and
+  sizes from a second FFmpeg `framecrc` output. The CRC plays no role in
+  matching. The prototype uses the existing audio and final digest code.
+- Measure wall time for a batch divided by completed jobs. This measures
+  throughput. Individual jobs can take longer. Use four jobs for the complete
+  single-worker reference and twelve for each other complete configuration.
+  Run a separate frame-only comparison with twelve jobs per configuration.
+
+### Observations
+
+For the same 120 frames, decode alone took 0.14 seconds and RGBA conversion
+with raw video output discarded took about 0.20 seconds including decode.
+FFmpeg frame hashing took about 3.1 seconds including decode. These controls
+point to the frame hashing and output path as the largest cost on this input.
+
+| Complete fingerprint | Workers | Seconds per clip, batch average | Relative throughput |
+| --- | ---: | ---: | ---: |
+| Reference | 1 | 3.1435 | 1.00× |
+| Reference | 4 | 0.9553 | 3.29× |
+| Optimized | 1 | 0.8652 | 3.63× |
+| Optimized | 2 | 0.5420 | 5.80× |
+| Optimized | 3 | 0.4771 | 6.59× |
+| Optimized | 4 | 0.4288 | 7.33× |
+
+The separate frame-only test matched every frame hash in order. Twelve jobs
+took 37.231 seconds with the serial reference and 4.746 seconds with four
+optimized workers (7.84×). The complete test compared the final playback
+digest, frame count and audio byte count against the reference for each job.
+All matched on this input. Timing is covered by the digest. Individual
+timestamps were not independently asserted.
+
+### Limits and next experiment
+
+The prototype assumed fixed frame dimensions and buffered timing records.
+The test repeated one short clip with silent audio and did not time discovery,
+cache publication, validation, file moves or verification. It provides no
+whole-migration speed estimate, statistical confidence interval or production
+worker default. The original prototype was exploratory. Build a reproducible
+harness before using these observations to choose a default.
+
+1. Compare serial reference, parallel reference, optimized serial and combined
+   runs on the same fixtures. Repeat in varied order. Report elapsed time,
+   throughput, spread, peak memory, CPU and thermal behavior, cache waits,
+   storage contention and native thread counts. Separate cold and warm paths.
+2. Exercise long inputs, differing pixel formats, variable frame rates,
+   rotation, audio offsets, non-silent and absent audio, damaged streams,
+   truncation, changing files, timeouts and cancellation. Compare individual
+   timing fields as well as hashes, complete decisions and failure behavior.
+3. Demonstrate bounded memory, backpressure on both output streams, local-only
+   decoding and safe subprocess cleanup. Keep cache publication coordinated.
+   Compare supported platforms and independent versus shared storage before
+   selecting worker limits. Keep the serial path available.
+
+## Archive intake and lossless storage
+
+**Exploratory only.** Reading an existing archive and creating a new one
+answer independent questions. The current analyzer can count an in-scope
+ZIP as a whole file and identify repeated file bytes. It does not inventory
+the members or compare their contents against loose media.
+
+### Existing archives and unknown files
+
+- Identify recognized containers, unknown data and type disagreements.
+  Preserve the original bytes even if member inspection is unavailable.
+  Keep an opaque file's byte coverage separate from member coverage.
+- Start with opt-in read-only ZIP listings. Report encrypted, unsupported,
+  split, corrupt and nested cases. Treat declared sizes as untrusted.
+  Bound member count, nesting, expanded bytes and elapsed time. Never
+  automatically extract, execute or recursively scan arbitrary contents.
+- A later bounded stream comparison could report exact member matches
+  against loose files. Do not double-count the container and members as
+  physical storage or treat a member match as permission to drop an archive.
+  Any extraction design must refuse escaping paths, links, special files,
+  existing targets and naming collisions.
+
+### Optional archive creation
+
+Evaluate lossless compression separately from media transcoding. Compare
+original loose bytes, uncompressed tar and a tar stream compressed with
+[Zstandard](https://github.com/meta/zstd/blob/dev/programs/zstd.1.md).
+Measure net size **after** duplicate separation, compression and restore
+time, peak space, memory, random access cost and corruption impact.
+
+In a small synthetic check, each row used a separate uncompressed USTAR
+stream with regular files and minimal metadata. Zstandard 1.5.7 read each
+stream from standard input. Percentages below compare the entire compressed
+archive with the sum of the original file lengths, including archive overhead
+in the result. Positive numbers mean fewer bytes.
+
+| Synthetic input | Original bytes | Tar bytes | `--fast=1` bytes | Fast savings | Level 1 savings | Level 3 savings |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Four-second MP4 from the fingerprint test | 2,700,117 | 2,703,360 | 2,698,815 | 0.048% | −0.029% | 0.093% |
+| 12 JPEGs from that repeating test pattern | 1,134,506 | 1,146,880 | 965,722 | 14.877% | 15.538% | 16.079% |
+| 12 JPEGs from synthetic noise | 19,502,805 | 19,517,440 | 19,511,743 | −0.046% | −0.046% | −0.048% |
+
+Both JPEG sets used 1080p, three frames per second and FFmpeg quality 3.
+The noise input used `nullsrc` with `noise=alls=100:allf=t:all_seed=42`.
+Each set contained distinct files. All nine streams decompressed to the
+original tar bytes and all member names and file contents matched. These
+examples show input sensitivity. They do not predict savings on collections,
+prove filesystem metadata recovery or measure throughput.
+
+Before considering an export command, test representative data and a
+verified restore to a separate empty location. Specify manifest coverage,
+metadata limitations, interruption recovery and independent archive parts.
+Retain the originals and report added storage while both copies exist.
+Never credit projected savings as free space or use an archive as automatic
+authority to retire a collection.
 
 ## Open research questions
 

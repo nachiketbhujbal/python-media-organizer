@@ -129,3 +129,5 @@ old one rather than rewriting why the earlier choice was made.
 | [0121](0121-v0.7.5-release-truth.md) | Version 0.7.5 release evidence and review pause |
 | [0122](0122-collection-analysis.md) | Read-only collection analysis |
 | [0123](0123-v0.7.6-release-truth.md) | Version 0.7.6 release evidence and review boundary |
+| [0124](0124-exact-video-performance-direction.md) | Exact video hashing and bounded parallel work |
+| [0125](0125-image-coverage-before-performance.md) | Image coverage before performance and the release map through 1.0 |

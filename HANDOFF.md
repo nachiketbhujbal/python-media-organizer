@@ -27,6 +27,20 @@ absence, and they must not claim whole-device recovery.
 
 ## Current engineering direction
 
+Begin 0.7.7 with synthetic HEIC, HEIF and JPEG variant fixtures across
+classification, validation, correction and duplicate selection. Distinguish
+unsupported decoding, damage and extension mismatches. Keep protected names
+unchanged. Follow with GIF coverage in 0.7.8. See the
+[release map](docs/ROADMAP.md#release-map) and
+[ADR 0125](docs/adrs/0125-image-coverage-before-performance.md).
+
+Version 0.8 starts with reproducible measurements. Compare optimized
+per-frame SHA-256 and bounded parallel fingerprinting independently and
+together under [ADR 0124](docs/adrs/0124-exact-video-performance-direction.md).
+The [synthetic experiment](docs/RESEARCH.md#exact-video-fingerprinting-experiment)
+does not establish a worker default. Preserve the sequential reference,
+cache safety and fresh verification. Review readiness after 0.8.2.
+
 ADR 0109 retains the promoted sequence through v0.7.5 and makes its completion
 a production-readiness reassessment point. The migration runbook now names peak
 capacity, byte versus media-content preservation, protected baselines, separate
@@ -42,8 +56,8 @@ by this documentation change.
 ADR 0122 adds independent analysis schema 1. The command in `analyze.py`
 delegates to `analysis.py` and preserves the existing scan, mutation,
 migration and queue interfaces. See `docs/ANALYSIS.md`. Reassess readiness
-one collection at a time before any production work. Scheduling now starts
-with measurements in 0.7.7.
+one collection at a time before any production work. ADR 0125 supersedes
+the future scheduling slots in ADR 0122.
 
 Version 0.7.6 is released and installed. ADR 0123 records the corrected
 review target, 946 passing tests, protected merge, tag and package checks.
@@ -269,9 +283,8 @@ move. It is released under ADR 0106, with post-tag release truth recorded by
 ADR 0107.
 ADR 0105 makes version 0.6.9 the final version 0.6 release. ADR 0108 inserts
 reviewed unattended-policy authoring at version 0.7.1: version 0.7.0 remains
-cross-filesystem managed quarantine, and queue planning, execution, recovery,
-reporting, scheduler measurement, and bounded scheduling continue in order
-through version 0.7.9 under ADR 0122.
+cross-filesystem managed quarantine. Queue planning, execution, recovery
+and reporting shipped through 0.7.5. ADR 0125 moves scheduling to 0.8.
 Version 0.5.7 pluralizes the
 architecture-decision directory as
 `docs/adrs/` without changing runtime or package behavior. Version 0.5.8
@@ -1023,9 +1036,9 @@ promotes guided orchestration over explicit baseline and working-copy state.
 Actionable damaged-media guidance and quarantine remain later work.
 Multi-collection queue planning, sequential execution, explicit recovery and
 aggregate reporting shipped through version 0.7.5. Measured scheduling remains
-a separate roadmap unit. General rescue copying, automatic final
-naming and permanent cleanup remain research requiring their own capacity,
-collision, recovery and evidence policies. Existing organizer collisions are
+a separate roadmap unit. Version 0.9 plans a verified transfer into an empty
+destination with its own capacity, collision, recovery and evidence policies.
+Permanent cleanup remains outside the plan. Existing organizer collisions are
 already resolved to Finder-style numbered names
 during planning and still protected by atomic no-replace moves during apply.
 
@@ -1854,8 +1867,8 @@ Version 0.6 is now closed. Version 0.7.0 delivers the distinct capacity-checked
 cross-filesystem copy, verify, and no-replace publication protocol under ADR
 0110, with release truth in ADR 0111. It never becomes a fallback inside the
 same-filesystem rename contract. Version 0.7.1 delivers reviewed authoring of
-the exact private policy already consumed by unattended execution; queueing and
-scheduling remain later separate version 0.7 units through version 0.7.9 under ADR 0122.
+the exact private policy already consumed by unattended execution. Queueing
+shipped in 0.7.2 through 0.7.5. Scheduling is planned for 0.8 under ADR 0125.
 
 ## Media validation
 

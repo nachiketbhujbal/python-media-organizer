@@ -537,9 +537,10 @@ reports, concise resume, and separately pre-authorized unattended execution;
 separate retained-in-place from same-filesystem duplicate disposition. Version
 0.7.0 adds cross-filesystem managed quarantine; 0.7.1 adds reviewed
 unattended-policy authoring; 0.7.2 through 0.7.5 build a sequential queue in
-manifest, execution, recovery, and reporting steps; 0.7.6 adds read-only collection analysis under ADR 0122, and 0.7.7 through 0.7.9
-measure before enabling bounded intra-collection and cross-collection
-scheduling.
+manifest, execution, recovery, and reporting steps. Version 0.7.6 adds
+read-only collection analysis under ADR 0122. ADR 0125 assigns still-image
+coverage to 0.7.7 and GIF coverage to 0.7.8. Version 0.8 measures before
+enabling bounded intra-collection and cross-collection scheduling.
 Version 0.6.0 layers safe automatic advancement over the unchanged one-stage
 engine and stops at every existing decision boundary. Version 0.6.1 adds
 terminal-only, conservative questions at those existing checkpoints, records
@@ -554,4 +555,5 @@ human-managed. Version 0.6.8 adds an explicit retained-in-place duplicate
 disposition without moving or deleting review files, preserves the existing
 external-quarantine confirmation as a separate choice, and advances to fresh
 ordinary final evidence only after recording the selected disposition.
-Rescue copying and permanent deletion remain research.
+Verified copying into an empty destination is planned for 0.9.
+Permanent deletion remains outside the plan.
