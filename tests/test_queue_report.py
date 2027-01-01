@@ -266,10 +266,39 @@ def test_report_rejects_action_or_disclosure_options(tmp_path, args):
     manifest = save_manifest(tmp_path, [job(tmp_path, 1)])
     before = snapshot(tmp_path)
     assert run("queue", "report", manifest, *args).returncode == 2
+    assert snapshot(tmp_path) == before
+
+
+def test_report_rejects_log_file(tmp_path):
+    manifest = save_manifest(tmp_path, [job(tmp_path, 1)])
+    before = snapshot(tmp_path)
     assert (
         run("--log-file", tmp_path / "log", "queue", "report", manifest).returncode == 2
     )
     assert snapshot(tmp_path) == before
+
+
+@pytest.fixture(scope="module")
+def signed_off_history(tmp_path_factory):
+    """Run the real terminal stages once for reversible report-only checks."""
+    root = tmp_path_factory.mktemp("signed-off")
+    entry, manifest, _ = managed_fixture(root)
+    assert run("queue", "resume", manifest, "--apply").returncode == 0
+    return root, manifest, Path(entry["state_directory"])
+
+
+@pytest.fixture
+def signed_off_outcome(signed_off_history, stage, action):
+    root, manifest, directory = signed_off_history
+    state = _load_state(_state_path(directory))
+    attempt = next(a for a in state.attempts if a.stage == stage and a.action == action)
+    path = directory / attempt.outcome_file
+    original = path.read_bytes()
+    try:
+        yield root, manifest, path
+    finally:
+        path.write_bytes(original)
+        assert run("queue", "report", manifest, "--json").returncode == 0
 
 
 @pytest.mark.parametrize(
@@ -281,13 +310,8 @@ def test_report_rejects_action_or_disclosure_options(tmp_path, args):
         ("final-verification", "run", "destination_bytes"),
     ],
 )
-def test_signed_off_job_rejects_substituted_outcome(tmp_path, stage, action, field):
-    entry, manifest, _ = managed_fixture(tmp_path)
-    assert run("queue", "resume", manifest, "--apply").returncode == 0
-    directory = Path(entry["state_directory"])
-    state = _load_state(_state_path(directory))
-    attempt = next(a for a in state.attempts if a.stage == stage and a.action == action)
-    path = directory / attempt.outcome_file
+def test_signed_off_job_rejects_substituted_outcome(signed_off_outcome, field):
+    tmp_path, manifest, path = signed_off_outcome
     record = json.loads(path.read_bytes())
     value = record["data"][field]
     record["data"][field] = (

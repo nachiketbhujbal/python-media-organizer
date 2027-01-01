@@ -3,7 +3,6 @@ from __future__ import annotations
 import errno
 import json
 import os
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -271,18 +270,13 @@ def test_cli_recovery_checks_review_binding_before_any_resume_write(
     assert not target.exists()
 
 
-def test_real_distinct_filesystem_copy(tmp_path: Path) -> None:
+def test_real_distinct_filesystem_copy(tmp_path: Path, cross_device_dir: Path) -> None:
     root, _ = collection(tmp_path)
-    candidate = os.environ.get("PYMO_TEST_CROSS_DEVICE_ROOT", "/dev/shm")
-    parent = Path(candidate)
-    if not parent.is_dir() or parent.stat().st_dev == root.stat().st_dev:
-        pytest.skip("a distinct writable filesystem is required")
-    with tempfile.TemporaryDirectory(prefix="pymo-synthetic-", dir=parent) as temporary:
-        target = Path(temporary) / "retained"
-        plan = copying.plan_copy(root, target, 0)
-        copying.apply_copy(plan)
-        copying.recover_copy(root, target, 0)
-        assert media(root / "dups") == media(target)
+    target = cross_device_dir / "retained"
+    plan = copying.plan_copy(root, target, 0)
+    copying.apply_copy(plan)
+    copying.recover_copy(root, target, 0)
+    assert media(root / "dups") == media(target)
 
 
 @pytest.mark.parametrize(

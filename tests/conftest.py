@@ -3,6 +3,8 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -19,6 +21,19 @@ SCRIPT_COMMANDS = {
     "find_image_duplicates.py": "find-image-duplicates",
     "find_video_duplicates.py": "find-video-duplicates",
 }
+
+
+@pytest.fixture
+def cross_device_dir(tmp_path: Path) -> Iterator[Path]:
+    """Use a fresh private directory on the test volume for each copy."""
+    configured = os.environ.get("PYMO_TEST_CROSS_DEVICE_ROOT")
+    parent = Path(configured if configured is not None else "/dev/shm")
+    if not parent.is_dir() or parent.stat().st_dev == tmp_path.stat().st_dev:
+        if configured is not None:
+            pytest.fail("configured test storage must be a distinct filesystem")
+        pytest.skip("a distinct writable filesystem is required")
+    with tempfile.TemporaryDirectory(prefix="pymo-synthetic-", dir=parent) as directory:
+        yield Path(directory)
 
 
 @pytest.fixture

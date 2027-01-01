@@ -57,6 +57,7 @@ packages = ["src/pymo"]
 # Keep machine-local settings out even when ignored only by Git's local excludes.
 include = [
     "/.github/**/*.py",
+    "/.github/scripts/*.sh",
     "/.github/**/*.yml",
     "/.pre-commit-config.yaml",
     "/CLAUDE.md",

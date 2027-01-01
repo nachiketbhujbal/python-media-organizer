@@ -416,27 +416,24 @@ def test_retained_tree_is_rechecked_before_recovery_success(tmp_path, monkeypatc
     assert calls >= 3
 
 
-@pytest.mark.parametrize("changed", [False, True])
 def test_unsigned_terminal_manual_run_requires_fresh_human_review(
-    tmp_path, monkeypatch, changed
+    tmp_path, monkeypatch
 ):
     entries, manifest = pause(
         tmp_path, monkeypatch, stage=len(migrate._stages()), count=1
     )
-    if changed:
-        (Path(entries[0]["baseline"]["path"]) / "new.txt").write_bytes(
-            b"not represented"
-        )
-    before = snapshot(tmp_path)
-    result = run("queue", "resume", manifest, "--apply")
-    assert result.returncode == 2, result.stdout + result.stderr
-    assert snapshot(tmp_path) == before
-    assert (
-        _load_state(_state_path(Path(entries[0]["state_directory"])))
-        .attempts[-1]
-        .action
-        != "signoff"
-    )
+    directory = Path(entries[0]["state_directory"])
+
+    def assert_refused_without_writes():
+        before = snapshot(tmp_path)
+        result = run("queue", "resume", manifest, "--apply")
+        assert result.returncode == 2, result.stdout + result.stderr
+        assert snapshot(tmp_path) == before
+        assert _load_state(_state_path(directory)).attempts[-1].action != "signoff"
+
+    assert_refused_without_writes()
+    (Path(entries[0]["baseline"]["path"]) / "new.txt").write_bytes(b"not represented")
+    assert_refused_without_writes()
 
 
 def test_unsigned_terminal_authored_run_requires_current_bound_namespace(

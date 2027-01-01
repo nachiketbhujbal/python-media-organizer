@@ -539,7 +539,9 @@ separate retained-in-place from same-filesystem duplicate disposition. Version
 unattended-policy authoring; 0.7.2 through 0.7.5 build a sequential queue in
 manifest, execution, recovery, and reporting steps. Version 0.7.6 adds
 read-only collection analysis under ADR 0122. ADR 0125 assigns still-image
-coverage to 0.7.7 and GIF coverage to 0.7.8. Version 0.8 measures before
+coverage to 0.7.7 and GIF coverage to 0.7.8. ADR 0130 assigns CI
+reliability to 0.7.9 and protected extension correction to 0.7.10.
+Version 0.8 measures before
 enabling bounded intra-collection and cross-collection scheduling.
 Version 0.6.0 layers safe automatic advancement over the unchanged one-stage
 engine and stops at every existing decision boundary. Version 0.6.1 adds

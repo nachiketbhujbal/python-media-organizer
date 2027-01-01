@@ -959,6 +959,25 @@ a decoder can carry a previous disposal method into a frame marked zero.
 See [ADR 0128](adrs/0128-gif-playback.md) and the
 [GIF89a specification](https://www.w3.org/Graphics/GIF/spec-gif89a.txt).
 
+## CI timing
+
+[ADR 0129](adrs/0129-v0.7.8-release-truth.md) documents two macOS timeouts.
+Hosted run `52919869251` also spent 369 seconds on Ubuntu native packages.
+Its retry used 26 seconds. Keep setup times separate from test timings.
+A faster retry alone cannot demonstrate a code improvement.
+
+A serial local coverage run of the 0.7.8 release records tree with a
+temporary APFS volume passed 1,001 cases in 411.11 seconds. Queue recovery
+(81.4 s), migration (65.1 s), policy authoring (63.4 s), queue reporting
+(47.2 s) and queue execution (38.8 s) dominated. These exercise real
+process boundaries. Removing those boundaries would change what is tested.
+
+A focused rerun under coverage reduced four outcome-substitution checks
+from 8.11 to 3.88 seconds and two unsigned terminal refusals from 12.91 to
+6.84 seconds, including setup and teardown. These are single local samples.
+Compare repeat runs and cache hits before estimating hosted savings.
+[ADR 0130](adrs/0130-ci-efficiency.md) describes the limits.
+
 ## Exact video fingerprinting experiment
 
 **2026-12-31 · synthetic microbenchmark · pymo 0.7.6 reference**
