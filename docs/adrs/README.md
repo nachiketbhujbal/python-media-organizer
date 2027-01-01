@@ -134,3 +134,4 @@ old one rather than rewriting why the earlier choice was made.
 | [0126](0126-still-image-coverage.md) | Still-image validation, JPEG aliases and finder coverage |
 | [0127](0127-v0.7.7-release-truth.md) | Version 0.7.7 release evidence and distribution checks |
 | [0128](0128-gif-playback.md) | Complete GIF decoding, comparison and naming boundaries |
+| [0129](0129-v0.7.8-release-truth.md) | Version 0.7.8 release and installed GIF checks |

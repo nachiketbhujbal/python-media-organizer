@@ -119,6 +119,8 @@ analysis](docs/ANALYSIS.md). [ADR 0123](docs/adrs/0123-v0.7.6-release-truth.md)
 records its release checks. Version 0.7.7 adds still-image coverage and
 distinguishes JPEGs with misleading names from unsupported HEIF containers.
 See [ADR 0127](docs/adrs/0127-v0.7.7-release-truth.md) for release evidence.
+Version 0.7.8 adds [complete GIF checks](docs/adrs/0128-gif-playback.md).
+[ADR 0129](docs/adrs/0129-v0.7.8-release-truth.md) records the 0.7.8 release.
 Review one collection at a time before live use.
 Follow the [readiness checklist](docs/MIGRATION.md#production-readiness-checklist)
 for peak space, byte-distinct metadata variants, protected baselines, initial
@@ -469,8 +471,9 @@ same-filesystem managed quarantine and closes the version 0.6 line. Version
 one-command executor already consumes. Versions 0.7.2 through 0.7.5 deliver the
 sequential manifest-backed queue. Version 0.7.6 adds read-only collection
 analysis. Version 0.7.7 adds still-image checks and JPEG alias coverage.
-The [release map](docs/ROADMAP.md#release-map) places GIF coverage next,
-then performance, native transfer and collection maintenance.
+Version 0.7.8 adds exact GIF playback checks. The
+[release map](docs/ROADMAP.md#release-map) places protected extension
+correction next, then performance, native transfer and collection maintenance.
 
 ### Author a reviewed unattended policy
 
