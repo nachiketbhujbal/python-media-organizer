@@ -68,6 +68,7 @@ protected-extension review to 0.7.10.
 [ADR 0131](adrs/0131-v0.7.9-release-truth.md) records the release checks.
 [ADR 0133](adrs/0133-canonical-extensions.md) defines canonical suffixes,
 the preservation option and narrow HEIC/HEIF name correction.
+[ADR 0134](adrs/0134-v0.7.10-release-truth.md) records the release checks.
 See the [release map](ROADMAP.md#release-map) for subsequent milestones.
 
 [POLICY_AUTHORING.md](POLICY_AUTHORING.md) describes the released v0.7.1

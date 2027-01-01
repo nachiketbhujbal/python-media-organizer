@@ -4,6 +4,10 @@ All notable changes to `python-media-organizer` will be recorded here.
 
 ## Unreleased
 
+No pending changes.
+
+## 0.7.10 - 2027-01-01
+
 - Default to verified canonical lowercase extensions. Report corrections and
   normalizations separately. Use `--preserve-valid-extensions` or the matching
   configuration preference to keep valid aliases and capitalization.
@@ -11,6 +15,7 @@ All notable changes to `python-media-organizer` will be recorded here.
   signature and full decode. Preserve actual HEIF containers. Verify exact
   spelling on case-insensitive volumes through apply, recovery and undo.
   See [ADR 0133](adrs/0133-canonical-extensions.md).
+  [ADR 0134](adrs/0134-v0.7.10-release-truth.md) records the release checks.
 
 ## 0.7.9 - 2027-01-01
 

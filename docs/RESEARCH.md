@@ -1014,6 +1014,13 @@ wait for a hosted runner ended before any test started. Both macOS runs
 saved cold caches. Warm-cache savings remain unknown. See the
 [platform timings](adrs/0131-v0.7.9-release-truth.md).
 
+Both 0.7.10 runs restored the macOS Homebrew download cache. The PR and
+main jobs spent 38 and 39 seconds respectively installing native tools,
+plus 3 and 2 seconds restoring downloads. The two previous cold installs
+took 25 and 42 seconds. These samples establish successful reuse. Runner
+and network variation still prevent a reliable estimate of time saved.
+See [ADR 0134](adrs/0134-v0.7.10-release-truth.md) for run IDs.
+
 ### Deferred test performance experiments
 
 Use several runs of one fixed revision per platform. Record runner queue
