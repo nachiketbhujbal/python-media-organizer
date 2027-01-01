@@ -1170,3 +1170,13 @@ All 21 focused reviewer checks passed. Review covered the platform setup,
 immutable references, fixture isolation and mandatory cross-filesystem
 test evidence. ADR 0131 records the local and hosted results, including
 the runner allocation retry.
+
+## v0.7.10 canonical extensions
+
+Independent Terra Medium review accepted
+`809e17528d519b7bf5d8bfb44916920cb999732a` with no findings or waivers.
+All 117 focused reviewer checks passed. The review covered protected
+signature and decoder agreement, preservation settings, case-only changes,
+collision planning, journal recovery, undo and virtual paths.
+ADR 0133 supersedes the valid-alias default while retaining the conservative
+mapping boundaries of EXT-001 and EXT-R02. ADR 0134 records verification.

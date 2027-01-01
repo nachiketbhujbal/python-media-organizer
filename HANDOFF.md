@@ -27,6 +27,11 @@ absence, and they must not claim whole-device recovery.
 
 ## Current engineering direction
 
+Version 0.7.10 is released and installed.
+[ADR 0134](docs/adrs/0134-v0.7.10-release-truth.md) records the APFS checks,
+1,030 tests on each platform and the tagged distributions. The next planned
+milestone is 0.8.0 performance benchmarking.
+
 Version 0.7.10 implements [ADR 0133](docs/adrs/0133-canonical-extensions.md).
 Canonical lowercase extensions are the default for verified mapped formats.
 Use `correct-extensions --preserve-valid-extensions` or configure
@@ -36,7 +41,7 @@ and matching complete decode. Verify exact directory spelling for case-only
 changes, including recovery. Human summaries split the two operations.
 Migration evidence keeps its existing combined file count.
 
-Version 0.7.9 is released and installed.
+Version 0.7.9 introduced the current CI checks.
 [ADR 0131](docs/adrs/0131-v0.7.9-release-truth.md) records 1,012 passing
 tests on each platform and the verified tag and distributions.
 Hosted CI follows
