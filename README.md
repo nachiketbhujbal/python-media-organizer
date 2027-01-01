@@ -1221,7 +1221,15 @@ one stable `quality-gate`. Documentation-only changes run a lightweight
 documentation/privacy gate; executable, packaging, toolchain, and workflow
 changes run the same locked quality, coverage, native-FFmpeg, and build gate on
 Ubuntu, the pinned Fedora container, and macOS. Manual dispatch also runs that
-full platform set. Every annotated `v*` tag runs a narrower Linux release
+full platform set. Each full job has 20 minutes and reports slow modules.
+Both real cross-filesystem tests must pass. On Linux they use `/dev/shm`
+and on hosted macOS the workflow attaches a temporary APFS image.
+For local tests set `PYMO_TEST_CROSS_DEVICE_ROOT` to a writable scratch
+directory on a filesystem distinct from pytest temporary storage. An
+invalid override fails the tests. Without one the tests may skip if the
+default is unavailable. See [ADR 0130](docs/adrs/0130-ci-efficiency.md).
+
+Every annotated `v*` tag runs a narrower Linux release
 workflow that verifies mainline ancestry, builds both distributions, and
 requires an isolated wheel installation to report exactly the tagged version.
 Ordinary branch pushes remain quiet, and no workflow runs while repository

@@ -27,12 +27,18 @@ absence, and they must not claim whole-device recovery.
 
 ## Current engineering direction
 
+Version 0.7.9 covers hosted CI reliability under
+[ADR 0130](docs/adrs/0130-ci-efficiency.md). Full jobs use a 20-minute
+budget, report timing and require both cross-filesystem tests. See
+[local test setup](README.md#tests) for the storage override.
+Protected-name correction moves to 0.7.10.
+
 Version 0.7.8 is released and installed under [ADR 0128](docs/adrs/0128-gif-playback.md).
 [ADR 0129](docs/adrs/0129-v0.7.8-release-truth.md) records 1,001 passing
 tests, the reviewed release and installation evidence.
 `gif_content.py` checks the stream and loads every frame for validation,
 extension correction and comparison. Use displayed-pixel v2 and validation
-v4. Plan protected-name correction in 0.7.9 before performance work.
+v4.
 
 Version 0.7.7 introduced still-image coverage.
 [ADR 0126](docs/adrs/0126-still-image-coverage.md) records the behavior.
@@ -74,8 +80,7 @@ the future scheduling slots in ADR 0122.
 Version 0.7.6 was released and installed. ADR 0123 records the corrected
 review target, 946 passing tests, protected merge, tag and package checks.
 Pause for joint review before any live collection work. A whole-library
-forecast and scheduling changes are optional. A future CI improvement
-should address native package setup variability without losing coverage.
+forecast and scheduling changes are optional.
 
 ## Version 0.7.5 release
 

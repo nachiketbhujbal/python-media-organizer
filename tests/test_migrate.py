@@ -3941,57 +3941,48 @@ def test_resume_validates_prior_outcomes_before_dispatch(
 
 def test_cross_filesystem_coordinator_preserves_source_and_reports_no_reclamation(
     tmp_path: Path,
+    cross_device_dir: Path,
 ) -> None:
-    import tempfile
-
     baseline, working = collections(tmp_path)
-    parent = Path(os.environ.get("PYMO_TEST_CROSS_DEVICE_ROOT", "/dev/shm"))
-    if not parent.is_dir() or parent.stat().st_dev == working.stat().st_dev:
-        pytest.skip("a distinct writable filesystem is required")
     log_dir = tmp_path / "private-logs"
     log_dir.mkdir()
-    with tempfile.TemporaryDirectory(
-        prefix="pymo-coordinator-", dir=parent
-    ) as temporary:
-        destination = Path(temporary) / "retained"
-        _state_at(
-            log_dir,
-            baseline,
-            working,
-            21,
-            quarantine_destination=destination,
-            quarantine_copy_reserve_bytes=0,
-        )
-        _set_simulation_review(log_dir, review_files=1, review_bytes=7)
-        review = working / "dups"
-        review.mkdir()
-        (review / "copy.bin").write_bytes(b"content")
-        preview = run_pymo("migrate", "--resume", log_dir, "--quarantine-dups")
-        assert preview.returncode == 0, preview.stdout + preview.stderr
-        applied = run_pymo(
-            "migrate", "--resume", log_dir, "--quarantine-dups", "--apply"
-        )
-        assert applied.returncode == 0, applied.stdout + applied.stderr
-        assert (review / "copy.bin").read_bytes() == b"content"
-        assert (destination / "copy.bin").read_bytes() == b"content"
-        state = migrate._load_state(state_file(log_dir))
-        assert state.next_stage == 22
-        report = build_report(log_dir, state)
-        assert report["workflow"]["duplicate_disposition"] == "copied-source-retained"
-        storage = report["exact_duplicates"]["review_storage"]
-        assert storage["working_collection_bytes_released"] == 0
-        assert storage["physical_storage_reclaimed"] is False
-        evidence = report["exact_duplicates"]["managed_quarantine"]
-        assert evidence["copy_verified"] is True
-        assert evidence["move_verified"] is False
-        assert evidence["source_retained"] is True
-        assert str(destination) not in json.dumps(report)
-        before = state_file(log_dir).read_bytes()
-        (review / "copy.bin").write_bytes(b"changed")
-        resumed = run_pymo("migrate", "--resume", log_dir, "--run")
-        assert resumed.returncode == 2
-        assert "Traceback" not in resumed.stderr
-        assert state_file(log_dir).read_bytes() == before
+    destination = cross_device_dir / "retained"
+    _state_at(
+        log_dir,
+        baseline,
+        working,
+        21,
+        quarantine_destination=destination,
+        quarantine_copy_reserve_bytes=0,
+    )
+    _set_simulation_review(log_dir, review_files=1, review_bytes=7)
+    review = working / "dups"
+    review.mkdir()
+    (review / "copy.bin").write_bytes(b"content")
+    preview = run_pymo("migrate", "--resume", log_dir, "--quarantine-dups")
+    assert preview.returncode == 0, preview.stdout + preview.stderr
+    applied = run_pymo("migrate", "--resume", log_dir, "--quarantine-dups", "--apply")
+    assert applied.returncode == 0, applied.stdout + applied.stderr
+    assert (review / "copy.bin").read_bytes() == b"content"
+    assert (destination / "copy.bin").read_bytes() == b"content"
+    state = migrate._load_state(state_file(log_dir))
+    assert state.next_stage == 22
+    report = build_report(log_dir, state)
+    assert report["workflow"]["duplicate_disposition"] == "copied-source-retained"
+    storage = report["exact_duplicates"]["review_storage"]
+    assert storage["working_collection_bytes_released"] == 0
+    assert storage["physical_storage_reclaimed"] is False
+    evidence = report["exact_duplicates"]["managed_quarantine"]
+    assert evidence["copy_verified"] is True
+    assert evidence["move_verified"] is False
+    assert evidence["source_retained"] is True
+    assert str(destination) not in json.dumps(report)
+    before = state_file(log_dir).read_bytes()
+    (review / "copy.bin").write_bytes(b"changed")
+    resumed = run_pymo("migrate", "--resume", log_dir, "--run")
+    assert resumed.returncode == 2
+    assert "Traceback" not in resumed.stderr
+    assert state_file(log_dir).read_bytes() == before
 
 
 def test_copy_reserve_is_explicitly_saved_and_conflicting_resume_is_rejected(
