@@ -141,3 +141,4 @@ old one rather than rewriting why the earlier choice was made.
 | [0133](0133-canonical-extensions.md) | Canonical extensions and verified protected-name correction |
 | [0134](0134-v0.7.10-release-truth.md) | Version 0.7.10 release, APFS checks and installation |
 | [0135](0135-synthetic-video-benchmarks.md) | Synthetic video measurement and evidence boundaries |
+| [0136](0136-v0.8.0-release-truth.md) | Version 0.8.0 release, benchmark boundaries and installation |
