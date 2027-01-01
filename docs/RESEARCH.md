@@ -978,6 +978,58 @@ from 8.11 to 3.88 seconds and two unsigned terminal refusals from 12.91 to
 Compare repeat runs and cache hits before estimating hosted savings.
 [ADR 0130](adrs/0130-ci-efficiency.md) describes the limits.
 
+### What 0.7.9 changed
+
+The local serial suite went from 411.11 seconds for 1,001 tests to 401.34
+seconds for 1,012 tests. Both runs included subprocess coverage (89%),
+temporary APFS storage and zero skips. The observed difference was 9.77
+seconds (2.4%). One run per revision with different test counts cannot
+establish a repeatable speedup.
+
+| Module on the 0.7.9 candidate | Seconds including setup and teardown |
+| --- | ---: |
+| Queue recovery | 75.4 |
+| Migration | 65.3 |
+| Policy authoring | 63.1 |
+| Queue reporting | 41.7 |
+| Queue execution | 38.7 |
+| Remaining suite and overhead (approximate) | 117.1 |
+
+Those five modules consumed about 71% of elapsed time. They repeatedly
+launch CLI processes. The measurements do not isolate the cost of Python
+startup, imports, fixture creation, coverage or the operations themselves.
+
+The clearest benefit was reliability. The macOS job on the release commit
+finished in 605 seconds under the new 20-minute limit. An earlier 15-minute
+wait for a hosted runner ended before any test started. Both macOS runs
+saved cold caches. Warm-cache savings remain unknown. See the
+[platform timings](adrs/0131-v0.7.9-release-truth.md).
+
+### Deferred test performance experiments
+
+Use several runs of one fixed revision per platform. Record runner queue
+time separately from job time, split out native setup and compare cache
+hits with misses. Report medians and spread alongside runner resources,
+test counts, skips and coverage. Try one change at a time.
+
+1. Count child processes in the five modules. Profile startup and imports
+   separately from file operations and decoding.
+2. Measure coverage overhead with and without instrumentation in isolated
+   diagnostic runs. Keep subprocess coverage in the release gate.
+3. Time setup and teardown separately. Reuse immutable synthetic inputs
+   where safe. Give stateful tests independent directories, locks and logs.
+4. Map repeated end-to-end cases to the guarantees they exercise. Consider
+   moving redundant input combinations into unit tests only where real
+   process, failure, recovery and platform boundaries remain covered.
+5. Compare serial pytest with bounded `pytest-xdist` workers. Check memory,
+   FFmpeg contention, fixture isolation, coverage aggregation, repeatability
+   and both mandatory cross-filesystem tests on every platform.
+
+An exploratory goal is a median full job below four minutes per platform,
+excluding runner allocation. Feasibility is unknown. Keep timing out of
+pass/fail checks. [ADR 0132](adrs/0132-ci-research-priorities.md) records
+when to revisit this work.
+
 ## Exact video fingerprinting experiment
 
 **2026-12-31 · synthetic microbenchmark · pymo 0.7.6 reference**
