@@ -54,6 +54,21 @@ source = "vcs"
 packages = ["src/pymo"]
 
 [tool.hatch.build.targets.sdist]
+# Keep machine-local settings out even when ignored only by Git's local excludes.
+include = [
+    "/.github/**/*.py",
+    "/.github/**/*.yml",
+    "/.pre-commit-config.yaml",
+    "/CLAUDE.md",
+    "/LICENSE",
+    "/README.md",
+    "/SECURITY.md",
+    "/docs/**/*.md",
+    "/pyproject.toml",
+    "/src/pymo/**/*.py",
+    "/src/pymo/default_config.toml",
+    "/tests/**/*.py",
+]
 exclude = [
     "/.python-version",
     "/AGENTS.md",

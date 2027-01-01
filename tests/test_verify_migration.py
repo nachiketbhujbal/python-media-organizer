@@ -867,6 +867,22 @@ def test_metadata_or_format_varied_image_is_reported_as_exact_pixel_coverage(
     assert files_under(destination) == before_destination
 
 
+def test_jpeg_synonyms_cover_pixels_without_proving_file_bytes(tmp_path: Path) -> None:
+    source, destination = tmp_path / "source", tmp_path / "destination"
+    source.mkdir()
+    destination.mkdir()
+    path = source / "photo.JFIF"
+    Image.new("RGB", (4, 3), "green").save(path, "JPEG")
+    data = path.read_bytes()
+    (destination / "copy.jpe").write_bytes(data[:2] + b"\xff\xfe\x00\x05abc" + data[2:])
+    result = run_verify(source, destination, "--json")
+    assert result.returncode == 0, result.stdout + result.stderr
+    report = json.loads(result.stdout)
+    assert report["coverage"]["missing_unique_streams"] == 1
+    assert report["preservation"]["by_layer"]["exact_displayed_images"] == 1
+    assert report["preservation"]["by_layer"]["exact_bytes"] == 0
+
+
 def test_different_displayed_pixels_are_reported_separately_from_missing_bytes(
     tmp_path: Path,
 ) -> None:

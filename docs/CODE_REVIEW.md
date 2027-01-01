@@ -1126,3 +1126,22 @@ and a directory replaced during analysis.
 Independent Terra Medium review accepted the corrected implementation
 `2c0d844c3b9f52d97a8941c91979c3e452c61a9c`. All 11 focused tests passed.
 ADR 0123 records the protected merge, tag and installation checks.
+
+## v0.7.7 still-image coverage
+
+**IMAGE-R01 (medium, resolved).** Independent Terra review of
+`869acd8659f25b6b1c77d6be7751f040a5f2a451` found an unsupported-format
+warning could mask a failed JPEG when the input contained a HEIF type box.
+Require a HEIC or HEIF name as well as a recognized box and an unavailable
+decoder. Both standard and full regression cases failed before the fix.
+
+**DIST-R01 (medium, resolved).** Owner inspection of the local candidate
+source archive found an untracked tool settings file. Git's local exclude
+rules alone do not constrain the build backend. Select public project
+paths explicitly and compare archive membership to tracked files before
+accepting a build. The affected trial archive was never published.
+
+**IMAGE-T01 (test isolation, resolved).** A direct validation call inherited
+the preceding command's human console handler. A two-test sequence reproduced
+the capture failure. Exercise both calls through the CLI dispatcher so each
+selects structured output and binds its own capture stream.

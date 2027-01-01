@@ -27,10 +27,12 @@ absence, and they must not claim whole-device recovery.
 
 ## Current engineering direction
 
-Begin 0.7.7 with synthetic HEIC, HEIF and JPEG variant fixtures across
-classification, validation, correction and duplicate selection. Distinguish
-unsupported decoding, damage and extension mismatches. Keep protected names
-unchanged. Follow with GIF coverage in 0.7.8. See the
+The 0.7.7 candidate follows [ADR 0126](docs/adrs/0126-still-image-coverage.md).
+Validation distinguishes unsupported HEIF containers, damaged JPEGs and
+mismatched names. Both validation profiles now use v3 evidence. The finder
+includes JPE and JFIF and reports exclusions separately from skips. HEIC and
+HEIF remain protected from extension correction and excluded from default
+duplicate selection. Follow with GIF coverage in 0.7.8. See the
 [release map](docs/ROADMAP.md#release-map) and
 [ADR 0125](docs/adrs/0125-image-coverage-before-performance.md).
 

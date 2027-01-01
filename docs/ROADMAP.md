@@ -39,13 +39,9 @@ For both patches reconcile inventory, eligible, compared, excluded and
 skipped counts. Keep complete byte evidence usable when decoded comparison
 is partial. Preserve originals and require fresh evidence for corrections.
 
-**Start 0.7.7 with a synthetic format matrix.** Trace classification,
-validation, extension correction and duplicate eligibility on the same
-fixtures. Include genuine HEIC/HEIF, JPEG data under a protected suffix,
-valid JPEG synonyms, missing decoder support and damaged files. Check both
-byte-identical copies and identical pixels with distinct bytes. Record the
-current behavior before changing diagnostics or coverage. Keep protected
-renames out of the first change.
+The [0.7.7 implementation](adrs/0126-still-image-coverage.md) covers
+misleading names, supported JPEG synonyms, missing decoder support and
+damaged files. Protected suffix correction remains a separate decision.
 
 #### 0.8.x — Performance and resource use
 
@@ -367,7 +363,7 @@ reviewed unattended-policy authoring before queue orchestration.
 | 0.7.4 | Queue recovery | Resume individual collection jobs without rerunning completed work, define retry and skip policy, and preserve every fresh-evidence boundary. ADR 0118 defines explicit recovery, read retries and refusal of ambiguous partial mutations; ADR 0119 records release evidence. | Released |
 | 0.7.5 | Queue synopsis | Aggregate stable per-collection outcomes into a path-private queue report without allowing one collection's success to mask another's failure or uncertainty. ADR 0120 defines historical reports. ADR 0121 records release evidence. | Released |
 | 0.7.6 | [Read-only collection analysis](adrs/0122-collection-analysis.md) | Inventory arbitrary layouts and report mutually exclusive byte and exact-content extras, scope, time and incomplete evidence. Evaluate one collection at a time. ADR 0123 records release evidence. | Released |
-| 0.7.7 | Still-image coverage | Distinguish HEIC/HEIF, misleading names, supported JPEG variants and decoder limitations. Reconcile comparison coverage. | Planned |
+| 0.7.7 | Still-image coverage | Distinguish HEIC/HEIF, misleading names, supported JPEG variants and decoder limitations. Reconcile comparison coverage. | Candidate |
 | 0.7.8 | Animated image coverage | Validate GIF frames, account for timing and preserve unsupported inputs for review. | Planned |
 
 The [release map](#release-map) continues with performance in 0.8.x.
