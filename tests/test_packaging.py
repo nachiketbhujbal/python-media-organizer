@@ -34,6 +34,7 @@ def test_source_distribution_selects_only_public_project_roots() -> None:
     with (PROJECT_ROOT / "pyproject.toml").open("rb") as project_file:
         configuration = tomllib.load(project_file)
     patterns = configuration["tool"]["hatch"]["build"]["targets"]["sdist"]["include"]
+    assert "/benchmarks/**/*.py" in patterns
     assert "/src/pymo/**/*.py" in patterns
     assert "/src/pymo/default_config.toml" in patterns
     for pattern in patterns:
@@ -46,6 +47,7 @@ def test_source_distribution_selects_only_public_project_roots() -> None:
             "LICENSE",
             "README.md",
             "SECURITY.md",
+            "benchmarks",
             "docs",
             "pyproject.toml",
             "src",

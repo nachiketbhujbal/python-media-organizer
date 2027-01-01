@@ -1228,6 +1228,11 @@ subcommand.
 
 ## Tests
 
+The [developer video benchmarks](docs/BENCHMARKS.md) compare the current
+exact playback implementation with a streaming prototype on generated
+inputs. Run them separately from the installed commands. Their results
+do not change how pymo processes collections.
+
 ```bash
 uv run --locked pytest
 uv run --locked pytest --cov=pymo --cov-report=term-missing

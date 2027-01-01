@@ -29,8 +29,11 @@ absence, and they must not claim whole-device recovery.
 
 Version 0.7.10 is released and installed.
 [ADR 0134](docs/adrs/0134-v0.7.10-release-truth.md) records the APFS checks,
-1,030 tests on each platform and the tagged distributions. The next planned
-milestone is 0.8.0 performance benchmarking.
+1,030 tests on each platform and the tagged distributions. The 0.8.0 candidate adds
+[synthetic benchmarks](docs/BENCHMARKS.md) under
+[ADR 0135](docs/adrs/0135-synthetic-video-benchmarks.md). No production
+command uses the experiment. Review synthetic evidence before considering
+any other inputs.
 
 Version 0.7.10 implements [ADR 0133](docs/adrs/0133-canonical-extensions.md).
 Canonical lowercase extensions are the default for verified mapped formats.
