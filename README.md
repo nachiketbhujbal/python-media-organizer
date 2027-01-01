@@ -465,8 +465,8 @@ same-filesystem managed quarantine and closes the version 0.6 line. Version
 0.7.1 then adds reviewed authoring for the strict unattended policy that the
 one-command executor already consumes. Versions 0.7.2 through 0.7.5 deliver the
 sequential manifest-backed queue. Version 0.7.6 adds read-only collection
-analysis. The [release map](docs/ROADMAP.md#release-map) distinguishes planned
-performance work from tentative transfer and maintenance milestones.
+analysis. The [release map](docs/ROADMAP.md#release-map) places image
+coverage next, then performance, native transfer and collection maintenance.
 
 ### Author a reviewed unattended policy
 

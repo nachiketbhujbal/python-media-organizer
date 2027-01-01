@@ -8,16 +8,13 @@ ledger, while the changelog and handoff hold the detailed shipped behavior.
 
 ## Release map
 
-**Released through 0.7.6. Proposed reordering for review.** Finish the
-known image coverage gaps first, then give performance its own minor line.
-This draft would move the three scheduling milestones from 0.7.7–0.7.9
-to 0.8.0, 0.8.2 and 0.8.6. The [accepted ledger](#versions-06-and-07-operator-and-orchestration-experience)
-still applies until a new decision supersedes [ADR 0122](adrs/0122-collection-analysis.md).
-The order of measurement before concurrency and the choice of optimized
-hashing plus configurable workers in [ADR 0124](adrs/0124-exact-video-performance-direction.md)
-remain intact.
+**Released through 0.7.6. Next up is 0.7.7.** Finish image coverage before
+starting the performance line. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
+sets the sequence below. [ADR 0124](adrs/0124-exact-video-performance-direction.md)
+sets the requirements for optimized hashing and configurable workers.
+Later patches may move as evidence changes.
 
-| Proposed line | Operator goal | Success criterion |
+| Release line | Operator goal | Success criterion |
 | --- | --- | --- |
 | 0.7.7–0.7.8 | Close gaps in collection analysis | Explain which images were checked, excluded or unsupported |
 | 0.8.x | Speed up the existing workflow | Preserve exact decisions with measurable gains on representative workloads |
@@ -26,7 +23,7 @@ remain intact.
 | 0.11.x | Review duplicates and damaged files | Explain retained variants, recoverability and actual storage use |
 | 1.0 | Rely on stable commands, reports and recovery | Demonstrate the documented contracts across supported platforms and upgrades |
 
-### Tentative patch breakdown
+### Planned patches
 
 Review each collection independently under [ADR 0109](adrs/0109-migration-readiness-and-manual-retirement.md).
 Defer an unproven optimization without delaying an independent fix.
@@ -41,6 +38,14 @@ Defer an unproven optimization without delaying an independent fix.
 For both patches reconcile inventory, eligible, compared, excluded and
 skipped counts. Keep complete byte evidence usable when decoded comparison
 is partial. Preserve originals and require fresh evidence for corrections.
+
+**Start 0.7.7 with a synthetic format matrix.** Trace classification,
+validation, extension correction and duplicate eligibility on the same
+fixtures. Include genuine HEIC/HEIF, JPEG data under a protected suffix,
+valid JPEG synonyms, missing decoder support and damaged files. Check both
+byte-identical copies and identical pixels with distinct bytes. Record the
+current behavior before changing diagnostics or coverage. Keep protected
+renames out of the first change.
 
 #### 0.8.x — Performance and resource use
 
@@ -362,9 +367,10 @@ reviewed unattended-policy authoring before queue orchestration.
 | 0.7.4 | Queue recovery | Resume individual collection jobs without rerunning completed work, define retry and skip policy, and preserve every fresh-evidence boundary. ADR 0118 defines explicit recovery, read retries and refusal of ambiguous partial mutations; ADR 0119 records release evidence. | Released |
 | 0.7.5 | Queue synopsis | Aggregate stable per-collection outcomes into a path-private queue report without allowing one collection's success to mask another's failure or uncertainty. ADR 0120 defines historical reports. ADR 0121 records release evidence. | Released |
 | 0.7.6 | [Read-only collection analysis](adrs/0122-collection-analysis.md) | Inventory arbitrary layouts and report mutually exclusive byte and exact-content extras, scope, time and incomplete evidence. Evaluate one collection at a time. ADR 0123 records release evidence. | Released |
-| 0.7.7 | Storage-aware scheduler measurements | Model stage dependencies and storage topology and collect representative CPU, memory, thermal, cache-lock, and device-contention evidence without enabling new concurrency. | Planned |
-| 0.7.8 | Bounded intra-collection scheduling | First target exact video fingerprinting under ADR 0124. Require benchmark-proven independent work, explicit limits, safe cache publication and a sequential fallback. | Planned |
-| 0.7.9 | Bounded cross-collection scheduling | Add storage-aware cross-collection execution and later-collection cache warming only where measured topology and workload evidence show a material benefit; remain sequential by default. | Planned |
+| 0.7.7 | Still-image coverage | Distinguish HEIC/HEIF, misleading names, supported JPEG variants and decoder limitations. Reconcile comparison coverage. | Planned |
+| 0.7.8 | Animated image coverage | Validate GIF frames, account for timing and preserve unsupported inputs for review. | Planned |
+
+The [release map](#release-map) continues with performance in 0.8.x.
 
 The sequence deliberately gives each patch one primary acceptance purpose. It
 separates the operator loop from checkpoint consent, human output from a stable
@@ -398,7 +404,7 @@ sequence above. Collection names, paths, media, statistics, and identifying
 metadata remain outside the repository. Targeted acceptance evidence may refine criteria under ADR 0109, but does not
 silently change a planned release.
 
-These have an accepted product direction. Some have tentative slots in the
+These have an accepted product direction. Some have planned slots in the
 [release map](#release-map) and others remain unassigned.
 
 - richer local collection statistics and historical comparisons;

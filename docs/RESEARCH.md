@@ -810,10 +810,10 @@ manual construction of its private policy from a separately reviewed run. [ADR
 0108](adrs/0108-author-reviewed-unattended-policies-before-queues.md) promotes
 reviewed policy authoring into version 0.7.1 before a queue can depend on those
 policies. ADR 0087 promotes manifest planning through queue reporting and
-measurement before bounded scheduling; ADR 0108 now assigns those units to
-versions 0.7.2 through 0.7.5 and 0.7.7 through 0.7.9 respectively after ADR 0122
-inserted per-collection analysis in 0.7.6. Rescue
-copying remains separate research.
+measurement before bounded scheduling. ADR 0122 inserted per-collection
+analysis in 0.7.6. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
+places image coverage next, followed by measured scheduling in 0.8 and
+verified transfer into an empty destination in 0.9.
 
 ADR 0112 implements the retained-in-place authoring path released in v0.7.1;
 ADR 0113 records its verified release boundary. ADR 0114 implements the v0.7.2
@@ -821,8 +821,7 @@ released queue declaration checks without execution, media/capacity evidence,
 or authority creation; ADR 0115 records the verified release boundary.
 ADR 0116 implements released sequential execution. ADR 0118 implements released
 explicit recovery; ADR 0119 records its release boundary. ADR 0120 defines
-historical queue reports, released under ADR 0121. General rescue copying
-remains research.
+historical queue reports, released under ADR 0121.
 Future managed-quarantine identities cannot be predicted without mutation;
 a compatible authoring contract for that topology remains an explicit open
 question. Existing exact schema-4 quarantine checks are not weakened.
@@ -838,7 +837,7 @@ binding must remain reviewable, and a distinct explicit acceptance step must
 precede unattended use. A stage that cannot be modeled safely makes the plan
 incomplete and cannot receive authority.
 
-The planned queue and the still-unplanned copy workflow must cover:
+Integration of the existing queue and future copy workflow must cover:
 
 - a declarative local manifest of source, unchanged baseline, working target,
   quarantine, and final destination rather than fragile positional queues;
