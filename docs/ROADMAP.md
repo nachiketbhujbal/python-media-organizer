@@ -118,9 +118,10 @@ Document compatibility for CLI behavior, report schemas, cache invalidation
 and journal interpretation. Publish a task-oriented guide and tested recovery
 examples. Further minor lines can precede 1.0 if needed.
 
-**Ongoing engineering.** Track CI setup and suite time separately. Reassess
-parallelism and repeated checks using measured runs. Retain platform coverage and the
-required quality gate. Maintain reproducible performance comparisons outside
+**Ongoing engineering.** Track CI setup and suite time separately. Defer
+[test performance experiments](RESEARCH.md#deferred-test-performance-experiments)
+under [ADR 0132](adrs/0132-ci-research-priorities.md). Retain platform coverage
+and the required quality gate. Maintain reproducible performance comparisons outside
 timing-sensitive pass/fail checks. Keep downstream trackers independent of
 the public package through versioned, path-private reports.
 

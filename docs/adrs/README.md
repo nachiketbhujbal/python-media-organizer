@@ -137,3 +137,4 @@ old one rather than rewriting why the earlier choice was made.
 | [0129](0129-v0.7.8-release-truth.md) | Version 0.7.8 release and installed GIF checks |
 | [0130](0130-ci-efficiency.md) | Hosted CI timing, fixtures and real cross-filesystem checks |
 | [0131](0131-v0.7.9-release-truth.md) | Version 0.7.9 release, CI timings and installation |
+| [0132](0132-ci-research-priorities.md) | Priorities and criteria for revisiting test performance |
