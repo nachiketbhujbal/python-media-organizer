@@ -140,3 +140,4 @@ old one rather than rewriting why the earlier choice was made.
 | [0132](0132-ci-research-priorities.md) | Priorities and criteria for revisiting test performance |
 | [0133](0133-canonical-extensions.md) | Canonical extensions and verified protected-name correction |
 | [0134](0134-v0.7.10-release-truth.md) | Version 0.7.10 release, APFS checks and installation |
+| [0135](0135-synthetic-video-benchmarks.md) | Synthetic video measurement and evidence boundaries |

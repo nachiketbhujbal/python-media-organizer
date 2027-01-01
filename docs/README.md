@@ -7,6 +7,7 @@ needed by coding agents. Durable engineering documentation lives here:
 - [Changelog](CHANGELOG.md) — behavior that has shipped.
 - [Research](RESEARCH.md) — evaluated products, open questions, and ideas that
   do not yet have a committed release.
+- [Video benchmarks](BENCHMARKS.md) — synthetic measurements and limits.
 - [Adversarial code review](CODE_REVIEW.md) — findings and their resolution
   history.
 - [Contributing and releases](CONTRIBUTING.md) — local gates, branches, CI, and

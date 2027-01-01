@@ -1117,6 +1117,17 @@ harness before using these observations to choose a default.
    Compare supported platforms and independent versus shared storage before
    selecting worker limits. Keep the serial path available.
 
+### 0.8.0 reproducibility
+
+[ADR 0135](adrs/0135-synthetic-video-benchmarks.md) adds the
+[synthetic suites](BENCHMARKS.md). They separate the known-packet control
+from full fingerprints, require individual frame and timing parity and
+check actual cache reuse and planning on a small collection. The historical
+timings above describe the original prototype. Keep results from different
+harnesses separate. Use a quiet machine for the reported worker comparison
+and retain the spread across rounds. Do not use throughput alone to choose
+a production limit.
+
 ## Archive intake and lossless storage
 
 **Exploratory only.** Reading an existing archive and creating a new one

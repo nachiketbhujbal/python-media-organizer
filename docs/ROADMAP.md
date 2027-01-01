@@ -8,8 +8,8 @@ ledger, while the changelog and handoff hold the detailed shipped behavior.
 
 ## Release map
 
-**Released through 0.7.10. Next up is 0.8.0.** Start the performance line
-with reproducible benchmarks. [ADR 0130](adrs/0130-ci-efficiency.md) updates the timing. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
+**Released through 0.7.10. Next up is 0.8.0.** The [benchmark suite](BENCHMARKS.md)
+opens the performance line with synthetic measurements. [ADR 0130](adrs/0130-ci-efficiency.md) updates the timing. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
 sets the broader sequence. [ADR 0124](adrs/0124-exact-video-performance-direction.md)
 sets the requirements for optimized hashing and configurable workers.
 Later patches may move as evidence changes.
