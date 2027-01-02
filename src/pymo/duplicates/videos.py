@@ -80,8 +80,10 @@ from pymo.video_content import (
     resolve_executable,
 )
 
-# Compatibility spelling retained for persisted cache and internal callers.
-FINGERPRINT_ALGORITHM = EXACT_PLAYBACK_ALGORITHM
+# Storage compatibility also binds decoder acceptance. Earlier rows cannot
+# prove the absence of error diagnostics on a zero-exit partial decode.
+# The canonical playback digest itself keeps its existing algorithm.
+FINGERPRINT_ALGORITHM = EXACT_PLAYBACK_ALGORITHM + "-strict-decode-v1"
 
 
 class VideoCacheError(RuntimeError):
@@ -230,10 +232,16 @@ def load_cached_fingerprints(
             record
             for record in contents.evidence
             if record.evidence_type == cache_service.LEGACY_VIDEO_EVIDENCE_TYPE
-            and record.algorithm == FINGERPRINT_ALGORITHM
+            and record.algorithm in (EXACT_PLAYBACK_ALGORITHM, FINGERPRINT_ALGORITHM)
             and record.runtime == ffmpeg_release
         ]
-        return decode_video_evidence(records)
+        # Validate historical rows as before, but never satisfy a lookup with one.
+        decode_video_evidence(
+            [r for r in records if r.algorithm == EXACT_PLAYBACK_ALGORITHM]
+        )
+        return decode_video_evidence(
+            [r for r in records if r.algorithm == FINGERPRINT_ALGORITHM]
+        )
     except cache_service.CacheError as error:
         raise VideoInspectionError(str(error)) from error
 

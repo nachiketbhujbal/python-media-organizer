@@ -27,17 +27,14 @@ class Case:
     audio: tuple[str, int]
     expected: vc.DerivedFingerprint
 
-    @property
-    def size(self) -> int:
-        info = self.record.probe
-        return info.display_width * info.display_height * 4
-
 
 def prepare(root: Path, path: Path) -> Case:
     record = inspect_video(root, path, "ffprobe")
     p = record.probe
     with open_stable_file(root, path, record.state, "reference") as fd:
-        expected = vc.derive_fingerprint(fd, p, "ffmpeg", 300)
+        expected = vc.derive_fingerprint(fd, p, "ffmpeg", 300, reference=True)
+        if vc.derive_fingerprint(fd, p, "ffmpeg", 300) != expected:
+            raise vc.VideoInspectionError("production fingerprint differs")
         audio = vc.audio_pcm_signature(fd, "ffmpeg", p, 300)
         rows = transcript(fd, p.display_width * p.display_height * 4)
     return Case(record, rows, audio, expected)
@@ -81,13 +78,15 @@ def trial(
     record = case.record
     with open_stable_file(root, record.path, record.state, "trial") as fd:
         if prototype:
-            video = optimized(fd, case.rows, case.size, cancel)
+            video = optimized(fd, case.rows, record.probe, cancel)
             audio = vc.audio_pcm_signature(fd, "ffmpeg", record.probe, 300, check)
             if audio != case.audio:
                 raise vc.VideoInspectionError("audio differs")
             result = assemble(record.probe, video, audio)
         else:
-            result = vc.derive_fingerprint(fd, record.probe, "ffmpeg", 300, check)
+            result = vc.derive_fingerprint(
+                fd, record.probe, "ffmpeg", 300, check, reference=True
+            )
     if result != case.expected:
         raise vc.VideoInspectionError("fingerprint differs")
     return result
@@ -143,7 +142,7 @@ def controls(root: Path, case: Case) -> dict[str, float]:
         reference = vc.video_frame_signature(fd, "ffmpeg", 300)
         out["framehash"] = time.perf_counter() - start
         start = time.perf_counter()
-        streamed = optimized(fd, case.rows, case.size, Event())
+        streamed = optimized(fd, case.rows, record.probe, Event())
         out["stream"] = time.perf_counter() - start
         start = time.perf_counter()
         audio = vc.audio_pcm_signature(fd, "ffmpeg", record.probe, 300)

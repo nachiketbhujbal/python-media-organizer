@@ -30,22 +30,23 @@ or failed trials and rerun in a fresh directory.
 
 ### Evidence
 
-First generate the expected production fingerprint and retain a bounded
-reference transcript from FFmpeg. Next use one rawvideo encoder with two
-outputs. Stream pixels into a fresh SHA-256 per frame. Independently compare
-the timing records in order. The CRC value is discarded. Pair observed timings with computed
-hashes in order. Keep at most 1,024 unmatched records. Reference values
+First generate the expected fingerprint using the retained FFmpeg framehash
+path. Check the production default against it and retain a bounded reference
+transcript. Streaming trials use the production encoder and frame assembler
+with a per-record comparison. Compute a fresh SHA-256 per frame. Pair
+observed timings with computed hashes in order and discard the CRC. Keep at most 1,024 unmatched records. Reference values
 are used for comparison only. Recompute the audio through the existing
 PCM path and independently assemble the versioned playback digest. A timing,
 frame, audio or final digest difference fails the suite.
 
-The prototype assumes fixed dimensions and rejects clips beyond the fixture
-limit of 20,000 frames. The selector drains both pipes. Incomplete or extra
-records, malformed output and nonzero exits fail. Tests also exercise
-changed inputs, invalid media, cancellation, timeout and child cleanup.
-A production replacement must operate without a reference transcript
-and preserve conservative handling even on partially decodable
-media. See [ADR 0135](adrs/0135-synthetic-video-benchmarks.md).
+Only the benchmark transcript has a 20,000-frame fixture limit.
+Production keeps bounded pending records and no transcript. The selector
+drains pixels, packet timing and diagnostics. Incomplete or extra records,
+malformed output, error diagnostics and nonzero exits fail. Tests also
+exercise a longer clip, changed inputs, a damaged tail, cancellation, timeout
+and child cleanup. Parallel batches remain developer experiments.
+See [ADR 0135](adrs/0135-synthetic-video-benchmarks.md) and
+[ADR 0137](adrs/0137-streaming-video-sha256.md).
 
 ### Reading a result
 

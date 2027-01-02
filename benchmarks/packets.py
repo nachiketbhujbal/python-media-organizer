@@ -49,7 +49,7 @@ def native(fd: int, size: int, repeats: int, expected: bytes, hashing: bool) -> 
 
     def verify(line: bytes) -> None:
         nonlocal count
-        timing, digest = parse(line, reference=True)
+        timing, digest = parse(line)
         if digest != expected or int(timing.split(b",")[-1]) != size:
             raise VideoInspectionError("packet SHA-256 differs")
         count += 1

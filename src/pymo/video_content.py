@@ -10,20 +10,17 @@ import selectors
 import shutil
 import subprocess
 import time
-from collections import deque
 from collections.abc import Callable
+from contextlib import ExitStack
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 
-from pymo.video import ProbeInfo
+from pymo.video import ProbeInfo, VideoInspectionError
+from pymo.video_frames import FrameStream
 
 # Persisted derived evidence depends on this exact normalization contract.
 EXACT_PLAYBACK_ALGORITHM = "exact-playback-v2"
-
-
-class VideoInspectionError(RuntimeError):
-    """A video cannot be safely included in exact playback comparison."""
 
 
 @dataclass(frozen=True)
@@ -245,95 +242,127 @@ def ffprobe_version(ffprobe: str) -> str:
     return native_tool_version(ffprobe, "FFprobe")
 
 
-def _stream_command(
-    command: list[str],
-    consume_stdout: Callable[[bytes], None],
-    timeout: int,
-    progress_callback: Callable[[], None] | None = None,
-    pass_fds: tuple[int, ...] = (),
-) -> None:
-    try:
-        process = subprocess.Popen(
-            command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            pass_fds=pass_fds,
-        )
-    except OSError as error:
-        raise VideoInspectionError(f"cannot start FFmpeg: {error}") from error
-    assert process.stdout is not None and process.stderr is not None
-    selector = selectors.DefaultSelector()
-    selector.register(process.stdout, selectors.EVENT_READ, "stdout")
-    selector.register(process.stderr, selectors.EVENT_READ, "stderr")
-    errors: deque[bytes] = deque(maxlen=32)
+class _UnavailableMuxer(VideoInspectionError):
+    """A build without the transport can use the original framehash command."""
+
+
+def _drain(
+    process: subprocess.Popen[bytes],
+    streams: dict[int, Callable[[bytes], None]],
+    timeout: float,
+    progress: Callable[[], None] | None,
+) -> int:
     deadline = time.monotonic() + timeout
-    try:
-        while selector.get_map():
+    with selectors.DefaultSelector() as selector:
+        for fd in streams:
+            selector.register(fd, selectors.EVENT_READ)
+        while selector.get_map() or process.poll() is None:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                process.kill()
-                process.wait()
                 raise VideoInspectionError(
                     f"FFmpeg decoding exceeded the {timeout}-second safety limit"
                 )
-            for key, _ in selector.select(timeout=min(1.0, remaining)):
-                chunk = os.read(key.fd, 1024 * 1024)
-                if not chunk:
-                    selector.unregister(key.fileobj)
-                elif key.data == "stdout":
-                    consume_stdout(chunk)
-                else:
-                    errors.append(chunk)
-            if progress_callback is not None:
-                progress_callback()
-        return_code = process.wait(timeout=10)
-    except BaseException:
-        if process.poll() is None:
-            process.kill()
-            process.wait()
-        raise
-    finally:
-        selector.close()
-        process.stdout.close()
-        process.stderr.close()
-    if return_code != 0:
-        detail = b"".join(errors).decode("utf-8", "replace").strip()
+            interval = min(1.0, remaining)
+            if selector.get_map():
+                for key, _ in selector.select(interval):
+                    data = os.read(key.fd, 256 * 1024)
+                    if data:
+                        streams[key.fd](data)
+                    else:
+                        selector.unregister(key.fd)
+            else:
+                try:
+                    process.wait(timeout=interval)
+                except subprocess.TimeoutExpired:
+                    pass
+            if progress is not None:
+                progress()
+    return process.wait()
+
+
+def _stream_command(
+    command: list[str],
+    consume_stdout: Callable[[bytes], None],
+    timeout: float,
+    progress_callback: Callable[[], None] | None = None,
+    pass_fds: tuple[int, ...] = (),
+    *,
+    timing: Callable[[bytes], None] | None = None,
+) -> None:
+    errors = bytearray()
+    output_seen = False
+
+    def diagnostic(data: bytes) -> None:
+        errors.extend(data[: 8192 - len(errors)])
+
+    def observed(consume: Callable[[bytes], None]) -> Callable[[bytes], None]:
+        def receive(data: bytes) -> None:
+            nonlocal output_seen
+            output_seen = True
+            consume(data)
+
+        return receive
+
+    with ExitStack() as stack:
+        streams: dict[int, Callable[[bytes], None]] = {}
+        try:
+            if timing is not None:
+                # Keep diagnostics separate from timing. The parent must drop
+                # its copy of the writer immediately for EOF to be observable.
+                reader, writer = os.pipe()
+                stack.callback(os.close, reader)
+                pipe = stack.enter_context(os.fdopen(writer, "wb", buffering=0))
+                streams[reader] = observed(timing)
+                command = [
+                    *command,
+                    f"[f=rawvideo:flush_packets=1]pipe:1|[f=framecrc:flush_packets=1]pipe:{writer}",
+                ]
+                pass_fds = (*pass_fds, writer)
+            process = stack.enter_context(
+                subprocess.Popen(
+                    command,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    pass_fds=pass_fds,
+                )
+            )
+        except OSError as error:
+            raise VideoInspectionError(f"cannot start FFmpeg: {error}") from error
+        try:
+            if timing is not None:
+                pipe.close()
+            assert process.stdout is not None and process.stderr is not None
+            streams[process.stdout.fileno()] = observed(consume_stdout)
+            streams[process.stderr.fileno()] = diagnostic
+            status = _drain(process, streams, timeout, progress_callback)
+        except OSError as error:
+            raise VideoInspectionError("FFmpeg stream read failed") from error
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+    if status or errors:
+        detail = errors.decode("utf-8", "replace").strip()
+        if (
+            status > 0
+            and timing is not None
+            and not output_seen
+            and re.match(
+                r"^(?:\[[^]\r\n]+\]\s*)?"
+                r"(?:Requested output format '(?:tee|framecrc|rawvideo)' is not (?:known|a suitable output format)"
+                r"|Muxer '(?:tee|framecrc|rawvideo)' (?:not found|is not available))(?:[.\r\n]|$)",
+                detail,
+            )
+        ):
+            raise _UnavailableMuxer("streaming output format unavailable")
         raise VideoInspectionError(
             "FFmpeg could not completely decode the file"
             + (f": {detail}" if detail else "")
         )
 
 
-def video_frame_signature(
-    descriptor: int,
-    ffmpeg: str,
-    timeout: int,
-    progress_callback: Callable[[], None] | None = None,
-) -> tuple[str, int]:
-    os.lseek(descriptor, 0, os.SEEK_SET)
-    digest = hashlib.sha256()
-    line_buffer = bytearray()
-    frame_count = 0
-
-    def consume(chunk: bytes) -> None:
-        nonlocal frame_count
-        line_buffer.extend(chunk)
-        while b"\n" in line_buffer:
-            raw_line, _, remainder = line_buffer.partition(b"\n")
-            line_buffer[:] = remainder
-            line = raw_line.decode("ascii", "replace").strip()
-            if not line or line.startswith("#"):
-                continue
-            fields = [field.strip() for field in line.split(",", 5)]
-            if len(fields) != 6:
-                raise VideoInspectionError(
-                    f"unexpected FFmpeg framehash output: {line}"
-                )
-            _, _dts, pts, duration, size, frame_hash = fields
-            digest.update(f"{pts},{duration},{size},{frame_hash}\n".encode("ascii"))
-            frame_count += 1
-
-    command = [
+def _video_command(descriptor: int, ffmpeg: str) -> list[str]:
+    return [
         ffmpeg,
         "-v",
         "error",
@@ -353,6 +382,79 @@ def video_frame_signature(
         "passthrough",
         "-enc_time_base:v",
         "filter",
+    ]
+
+
+def streaming_frame_signature(
+    descriptor: int,
+    ffmpeg: str,
+    probe: ProbeInfo,
+    timeout: int,
+    progress_callback: Callable[[], None] | None = None,
+) -> tuple[str, int]:
+    frames = FrameStream(probe.display_width, probe.display_height)
+    return _stream_frames(descriptor, ffmpeg, frames, timeout, progress_callback)
+
+
+def _stream_frames(
+    descriptor: int,
+    ffmpeg: str,
+    frames: FrameStream,
+    timeout: int,
+    progress_callback: Callable[[], None] | None,
+) -> tuple[str, int]:
+    os.lseek(descriptor, 0, os.SEEK_SET)
+    _stream_command(
+        [*_video_command(descriptor, ffmpeg), "-c:v", "rawvideo", "-f", "tee"],
+        frames.pixels,
+        timeout,
+        progress_callback,
+        pass_fds=(descriptor,),
+        timing=frames.timing,
+    )
+    return frames.finish()
+
+
+def video_frame_signature(
+    descriptor: int,
+    ffmpeg: str,
+    timeout: float,
+    progress_callback: Callable[[], None] | None = None,
+) -> tuple[str, int]:
+    """Independent FFmpeg framehash reference, also used on limited builds."""
+    os.lseek(descriptor, 0, os.SEEK_SET)
+    digest = hashlib.sha256()
+    line_buffer = bytearray()
+    frame_count = 0
+
+    def consume(chunk: bytes) -> None:
+        nonlocal frame_count
+        line_buffer.extend(chunk)
+        while b"\n" in line_buffer:
+            raw_line, _, remainder = line_buffer.partition(b"\n")
+            line_buffer[:] = remainder
+            if len(raw_line) > 4096:
+                raise VideoInspectionError("oversized FFmpeg framehash output")
+            line = raw_line.strip()
+            if not line or line.startswith(b"#"):
+                continue
+            fields = [field.strip() for field in line.split(b",")]
+            if (
+                len(fields) != 6
+                or fields[0] != b"0"
+                or any(not re.fullmatch(rb"-?\d+", field) for field in fields[1:3])
+                or not re.fullmatch(rb"\d+", fields[3])
+                or not re.fullmatch(rb"[1-9]\d*", fields[4])
+                or not re.fullmatch(rb"[0-9a-f]{64}", fields[5])
+            ):
+                raise VideoInspectionError("unexpected FFmpeg framehash output")
+            digest.update(b",".join(fields[2:]) + b"\n")
+            frame_count += 1
+        if len(line_buffer) > 4096:
+            raise VideoInspectionError("oversized FFmpeg framehash output")
+
+    command = [
+        *_video_command(descriptor, ffmpeg),
         "-f",
         "framehash",
         "-hash",
@@ -362,8 +464,8 @@ def video_frame_signature(
     _stream_command(
         command, consume, timeout, progress_callback, pass_fds=(descriptor,)
     )
-    if line_buffer.strip():
-        consume(b"\n")
+    if line_buffer:
+        raise VideoInspectionError("incomplete FFmpeg framehash output")
     if frame_count == 0:
         raise VideoInspectionError("FFmpeg decoded no video frames")
     return digest.hexdigest(), frame_count
@@ -423,10 +525,28 @@ def derive_fingerprint(
     ffmpeg: str,
     timeout: int,
     progress_callback: Callable[[], None] | None = None,
+    *,
+    reference: bool = False,
 ) -> DerivedFingerprint:
-    video_hash, frame_count = video_frame_signature(
-        descriptor, ffmpeg, timeout, progress_callback
-    )
+    if reference:
+        video_hash, frame_count = video_frame_signature(
+            descriptor, ffmpeg, timeout, progress_callback
+        )
+    else:
+        deadline = time.monotonic() + timeout
+        try:
+            video_hash, frame_count = streaming_frame_signature(
+                descriptor, ffmpeg, probe, timeout, progress_callback
+            )
+        except _UnavailableMuxer:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise VideoInspectionError(
+                    "FFmpeg decoding exceeded the safety limit"
+                ) from None
+            video_hash, frame_count = video_frame_signature(
+                descriptor, ffmpeg, remaining, progress_callback
+            )
     audio_hash, audio_bytes = audio_pcm_signature(
         descriptor, ffmpeg, probe, timeout, progress_callback
     )

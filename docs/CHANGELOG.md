@@ -4,7 +4,11 @@ All notable changes to `python-media-organizer` will be recorded here.
 
 ## Unreleased
 
-No pending changes.
+- Stream exact SHA-256 for decoded video frames using one worker. Preserve
+  the playback digest, timing, audio and reference comparison.
+- Reject FFmpeg error diagnostics even on successful exit. Keep older
+  video fingerprints as stale records and recompute them on demand.
+  Caching remains enabled. See [ADR 0137](adrs/0137-streaming-video-sha256.md).
 
 ## 0.8.0 - 2027-01-01
 

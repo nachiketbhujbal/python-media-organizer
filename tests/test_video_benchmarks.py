@@ -14,6 +14,7 @@ from benchmarks import __main__ as runner
 from benchmarks import fixtures, frames, measure, packets
 from benchmarks.__main__ import main
 from benchmarks.checks import smoke
+from pymo import video_content
 from pymo.file_safety import FileChangedError
 from pymo.video_content import VideoInspectionError
 
@@ -24,9 +25,11 @@ native = pytest.mark.skipif(
 
 
 def sink() -> frames.Compare:
-    return frames.Compare(
-        ((b"0,41,4", hashlib.sha256(b"abcd").hexdigest().encode()),), 4
+    compare = frames.Compare(
+        ((b"0,41,4", hashlib.sha256(b"abcd").hexdigest().encode()),), 1, 1
     )
+    compare.timing(b"#tb 0: 1/1000000\n#dimensions 0: 1x1\n")
+    return compare
 
 
 def test_pipes_are_independent_and_chunk_boundaries_do_not_matter() -> None:
@@ -81,18 +84,25 @@ def test_process_is_reaped(mode: str, monkeypatch: pytest.MonkeyPatch) -> None:
         children.append(child)
         return child
 
-    monkeypatch.setattr(frames.subprocess, "Popen", track)
+    monkeypatch.setattr(video_content.subprocess, "Popen", track)
     event = Event()
     if mode == "cancel":
         event.set()
     code = "raise SystemExit(2)" if mode == "error" else "import time; time.sleep(30)"
     with Path(__file__).open("rb") as handle, pytest.raises(VideoInspectionError):
-        frames.stream(
+
+        def cancel() -> None:
+            if event.is_set():
+                raise VideoInspectionError("cancel")
+
+        target = sink()
+        video_content._stream_command(
             [sys.executable, "-c", code],
-            handle.fileno(),
-            sink(),
-            event,
+            target.pixels,
             0 if mode == "timeout" else 5,
+            cancel,
+            (handle.fileno(),),
+            timing=target.timing,
         )
     assert len(children) == 1 and children[0].returncode is not None
 
@@ -141,7 +151,9 @@ def test_truncation_and_corruption(tmp_path: Path) -> None:
             measure.prepare(tmp_path, damaged)
         with damaged.open("rb") as handle:
             with pytest.raises(VideoInspectionError):
-                frames.optimized(handle.fileno(), expected.rows, expected.size, Event())
+                frames.optimized(
+                    handle.fileno(), expected.rows, expected.record.probe, Event()
+                )
 
 
 @native
@@ -154,14 +166,15 @@ def test_known_packet_matches_without_decoding(tmp_path: Path) -> None:
 
 
 def test_multiple_frames_before_timing_output() -> None:
-    values = [b"abc", b"def", b"ghi"]
+    values = [b"abcd", b"efgh", b"ijkl"]
     rows = tuple(
-        (f"{i},1,3".encode(), hashlib.sha256(value).hexdigest().encode())
+        (f"{i},1,4".encode(), hashlib.sha256(value).hexdigest().encode())
         for i, value in enumerate(values)
     )
-    compare = frames.Compare(rows, 3)
+    compare = frames.Compare(rows, 1, 1)
+    compare.timing(b"#tb 0: 1/1000000\n#dimensions 0: 1x1\n")
     compare.pixels(b"abcdefg")
-    compare.pixels(b"hi")
+    compare.pixels(b"hijkl")
     for timing, _ in rows:
         compare.timing(b"0,0," + timing + b",0x00000000\n")
     assert compare.finish() == (
@@ -171,7 +184,7 @@ def test_multiple_frames_before_timing_output() -> None:
 
 
 def test_limit_unpaired_frames() -> None:
-    compare = frames.Compare(sink().rows * 1025, 4)
+    compare = frames.Compare(sink().rows * 1025, 1, 1)
     with pytest.raises(VideoInspectionError, match="far apart"):
         compare.pixels(b"abcd" * 1025)
 

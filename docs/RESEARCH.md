@@ -1201,6 +1201,17 @@ check partially decodable inputs and measure concurrent process memory,
 native threads, heat and storage contention. Report performance on other
 hardware separately. These results do not predict whole migrations.
 
+### Streaming acceptance follow-up
+
+A generated 60-frame FFV1 Matroska file cut to two thirds of its encoded
+length produced 40 framehash rows with FFmpeg 9.0.1. FFmpeg reported a
+premature end at error level and returned zero. Exit status and balanced
+streams alone could therefore certify a partial prefix. Both paths now
+reject error diagnostics and distinguish new cache evidence from earlier
+rows. See [ADR 0137](adrs/0137-streaming-video-sha256.md). This handles
+reported decoder errors. Silent truncation detection remains a separate
+media health question.
+
 ## Archive intake and lossless storage
 
 **Exploratory only.** Reading an existing archive and creating a new one

@@ -964,12 +964,20 @@ def test_ffmpeg_decode_commands_only_use_pinned_local_file_inputs(
         timeout: int,
         progress_callback=None,
         pass_fds: tuple[int, ...] = (),
+        *,
+        timing=None,
     ) -> None:
         commands.append(command)
         inherited_descriptors.append(pass_fds)
         if progress_callback is not None:
             progress_callback()
-        if "framehash" in command:
+        if timing is not None:
+            assert command[-2:] == ["-f", "tee"]
+            timing(
+                b"#tb 0: 1/1000000\n#dimensions 0: 64x48\n0,0,0,200000,12288,0x00000000\n"
+            )
+            consume_stdout(bytes(12288))
+        elif "framehash" in command:
             consume_stdout(
                 b"0, 0, 0, 200000, 4, "
                 b"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n"
