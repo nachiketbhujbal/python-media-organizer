@@ -126,6 +126,10 @@ canonical extension release and verification on both APFS formats.
 Version 0.8.0 adds [synthetic benchmarks](docs/BENCHMARKS.md) to the
 source distribution. [ADR 0136](docs/adrs/0136-v0.8.0-release-truth.md)
 records release verification.
+Version 0.8.1 speeds up single-worker video fingerprinting and checks for
+decoder errors even on successful exit. Older playback fingerprints are
+recomputed on demand. See the [measurements](docs/RESEARCH.md#081-single-worker-measurements)
+and [release checks](docs/adrs/0138-v0.8.1-release-truth.md).
 Review one collection at a time before live use.
 Follow the [readiness checklist](docs/MIGRATION.md#production-readiness-checklist)
 for peak space, byte-distinct metadata variants, protected baselines, initial

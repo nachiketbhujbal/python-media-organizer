@@ -9,6 +9,8 @@ needed by coding agents. Durable engineering documentation lives here:
   do not yet have a committed release.
 - [Video benchmarks](BENCHMARKS.md) — [synthetic measurements](RESEARCH.md#080-synthetic-measurements)
   and [0.8.0 release verification](adrs/0136-v0.8.0-release-truth.md).
+- [Streaming video SHA-256](RESEARCH.md#081-single-worker-measurements) —
+  single-worker results and [0.8.1 release verification](adrs/0138-v0.8.1-release-truth.md).
 - [Adversarial code review](CODE_REVIEW.md) — findings and their resolution
   history.
 - [Contributing and releases](CONTRIBUTING.md) — local gates, branches, CI, and

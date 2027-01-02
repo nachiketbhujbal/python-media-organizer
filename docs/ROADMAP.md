@@ -8,8 +8,9 @@ ledger, while the changelog and handoff hold the detailed shipped behavior.
 
 ## Release map
 
-**Released through 0.8.0.** The [single-worker implementation](adrs/0137-streaming-video-sha256.md)
-is the 0.8.1 candidate. Review parity before adding parallel execution.
+**Released through 0.8.1.** The [single-worker implementation](adrs/0137-streaming-video-sha256.md)
+passed [release verification](adrs/0138-v0.8.1-release-truth.md).
+Next, evaluate bounded parallel execution against this baseline.
 [ADR 0130](adrs/0130-ci-efficiency.md) updates the timing. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
 sets the broader sequence. [ADR 0124](adrs/0124-exact-video-performance-direction.md)
 sets the requirements for optimized hashing and configurable workers.
@@ -51,7 +52,7 @@ damaged files. [ADR 0133](adrs/0133-canonical-extensions.md) defines the narrow 
 | Slot | Focus | Acceptance question |
 | --- | --- | --- |
 | 0.8.0 (released) | [Reproducible benchmarks](BENCHMARKS.md) | Measure generated clips, hash controls, worker scaling, cache behavior and planning. |
-| 0.8.1 | Optimized SHA-256 | Match reference timing, frame and audio data, group decisions and failure behavior with one worker. |
+| 0.8.1 (released) | Optimized SHA-256 | Match reference timing, frame and audio data and group decisions with one worker. Reject reported decode errors even on successful exit. |
 | 0.8.2 | Configurable parallel fingerprinting | Combine the optimized path with bounded independent workers. Keep a serial fallback, coordinated cache publication and deterministic actions. |
 | 0.8.3 | Adaptive limits | Measure how native threads, memory, thermal pressure and shared devices affect safe worker selection. Preserve manual limits. |
 | 0.8.4 | Validation and verification | Profile repeated reads and no-op stages. Keep final verification fresh and failure detection intact. |
