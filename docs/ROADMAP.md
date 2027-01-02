@@ -8,8 +8,8 @@ ledger, while the changelog and handoff hold the detailed shipped behavior.
 
 ## Release map
 
-**Released through 0.8.0.** Review the [synthetic results](RESEARCH.md#080-synthetic-measurements)
-before moving to the proposed 0.8.1 single-worker optimization.
+**Released through 0.8.0.** The [single-worker implementation](adrs/0137-streaming-video-sha256.md)
+is the 0.8.1 candidate. Review parity before adding parallel execution.
 [ADR 0130](adrs/0130-ci-efficiency.md) updates the timing. [ADR 0125](adrs/0125-image-coverage-before-performance.md)
 sets the broader sequence. [ADR 0124](adrs/0124-exact-video-performance-direction.md)
 sets the requirements for optimized hashing and configurable workers.

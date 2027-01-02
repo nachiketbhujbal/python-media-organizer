@@ -61,7 +61,9 @@ CLI dispatch
   domain's discovery, cache, report, or mutation policy.
   `video_content.py` owns the equivalent descriptor-based probe, native-tool,
   and exact-playback normalization shared by those domains under the same
-  ownership restriction.
+  ownership restriction. `video_frames.py` pairs ordered raw frame SHA-256
+  hashes and packet times with bounded pending state. Only the benchmark
+  compares individual pairs to a stored transcript.
   `extension_truth.py` owns fresh Pillow format and confidence-gated ffprobe
   container evidence; the correction command retains discovery, packaged
   policy selection, collision, reporting, and mutation ownership.

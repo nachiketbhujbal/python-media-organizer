@@ -5,6 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
+class VideoInspectionError(RuntimeError):
+    """A video cannot be safely included in exact playback comparison."""
+
+
 @dataclass(frozen=True)
 class ProbeInfo:
     """Normalized structural facts used by exact-playback analysis."""

@@ -1003,6 +1003,13 @@ timing, and supported stream structure. A remux can match; different audio,
 different playback timing, recompression, cropping, shortening, and watermarks
 do not.
 
+Each fresh playback fingerprint uses one video worker. FFmpeg sends raw
+RGBA pixels and packet timing separately. Pymo computes SHA-256 on every
+frame and checks the streams agree before accepting a fingerprint.
+A recognized missing output format before either stream starts can use
+the original FFmpeg framehash backend within the remaining video timeout.
+See [ADR 0137](docs/adrs/0137-streaming-video-sha256.md).
+
 Ambiguous or insufficiently tested inputs are reported and left untouched,
 including corrupt files, multiple video or audio streams, attachments,
 subtitles/data streams, and HDR or high-bit-depth video. Decode commands are
@@ -1051,6 +1058,13 @@ every row are validated before expensive decoding. A concurrent pathname swap
 cannot redirect SQLite to unrelated local data and instead stops the run. If
 the cache is corrupt or incompatible, pymo leaves it untouched and stops with
 instructions to move it aside or rerun with `--no-cache`.
+
+**Upgrading from 0.8.0 or earlier** keeps caching enabled. FFmpeg can report
+a decode error yet exit successfully with partial output. Fresh fingerprints
+now reject these diagnostics on video and audio. Earlier video fingerprints
+lack that assurance. They remain stored as stale and are recomputed when
+needed. Successful replacements are reusable. Whole-file hashes, video
+probes, image fingerprints and validation records retain their existing rules.
 
 Valid caches from the earlier video-only schema remain byte-for-byte unchanged
 during lookup. The next successful fingerprint write migrates their completed
@@ -1232,7 +1246,7 @@ subcommand.
 ## Tests
 
 The [developer video benchmarks](docs/BENCHMARKS.md) compare the current
-exact playback implementation with a streaming prototype on generated
+streaming implementation with FFmpeg framehash on generated
 inputs. Run them separately from the installed commands. Their results
 do not change how pymo processes collections.
 
