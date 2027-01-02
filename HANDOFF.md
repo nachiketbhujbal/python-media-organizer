@@ -27,14 +27,15 @@ absence, and they must not claim whole-device recovery.
 
 ## Current engineering direction
 
-Version 0.8.0 is released and installed.
-[ADR 0136](docs/adrs/0136-v0.8.0-release-truth.md) records 1,058 tests on
-each platform and tagged distribution checks. [ADR 0135](docs/adrs/0135-synthetic-video-benchmarks.md)
-defines the [synthetic benchmark](docs/BENCHMARKS.md). The 0.8.1 candidate follows
+Version 0.8.1 is released and installed.
+[ADR 0138](docs/adrs/0138-v0.8.1-release-truth.md) records 1,094 tests on
+each platform and tagged distribution checks. Read the
+[synthetic results](docs/RESEARCH.md#081-single-worker-measurements)
+alongside the [benchmark guide](docs/BENCHMARKS.md). Single-worker hashing follows
 [ADR 0137](docs/adrs/0137-streaming-video-sha256.md). Keep exact playback v2
 digests and use the separate strict-decode key for video cache acceptance.
 Older playback evidence cannot exclude partial decodes and is stale.
-The next proposed step is bounded configurable workers.
+The next proposed step is bounded configurable workers in 0.8.2.
 
 Version 0.7.10 implements [ADR 0133](docs/adrs/0133-canonical-extensions.md).
 Canonical lowercase extensions are the default for verified mapped formats.

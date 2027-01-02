@@ -1190,3 +1190,13 @@ inputs, per-frame and timing equality, audio and playback digests, cache
 checks, planning, cancellation, cleanup, reporting limits and packaging.
 The owner ran the longer suites and verified the distributions. See
 [ADR 0136](adrs/0136-v0.8.0-release-truth.md).
+
+## v0.8.1 single-worker video SHA-256
+
+Independent Terra Medium review accepted
+`a0154b7bb340c77e7f5f03cbdcf0ef966802613b` with no findings or waivers.
+All 97 focused reviewer checks passed. The owner passed 202 focused
+checks and verified synthetic parity, damaged input handling, long streams,
+cache upgrade and reuse. See [ADR 0137](adrs/0137-streaming-video-sha256.md)
+for the cache acceptance decision and [ADR 0138](adrs/0138-v0.8.1-release-truth.md)
+for the release evidence.

@@ -1212,6 +1212,38 @@ rows. See [ADR 0137](adrs/0137-streaming-video-sha256.md). This handles
 reported decoder errors. Silent truncation detection remains a separate
 media health question.
 
+### 0.8.1 single-worker measurements
+
+On an eight-core Apple M1, the reviewed candidate wheel
+`0.8.1.dev3+ga0154b7bb` ran with Python 3.12.14, OpenSSL 3.5.7 and
+FFmpeg and ffprobe 9.0.1. The [benchmark guide](BENCHMARKS.md) describes
+the generated inputs. Both comparisons use one worker.
+
+| Timed fingerprint work | FFmpeg framehash | Streaming SHA-256 | Speedup |
+| --- | ---: | ---: | ---: |
+| Four seconds of 1080p30 H.264 and AAC, median of three | 3.099 s | 0.828 s | 3.74× |
+| Seven mixed clips, 18,377 frames in one batch | 22.823 s | 6.130 s | 3.72× |
+
+For the short clip, time one fresh `derive_fingerprint` call on an open
+stable descriptor per trial, using the scaling fixture. Run reference
+first, streaming first, then reference first. Times ranged from 3.094
+to 3.100 seconds and 0.822 to 0.835 seconds respectively. All six results
+matched, including 120 frames and the decoded audio byte count.
+
+The matrix checked each frame digest and its timing, decoded audio and
+the complete playback fingerprint. The timed streaming batch includes
+record comparisons. Four-worker experiments on the same matrix took
+11.087 seconds with framehash and 4.583 seconds with streaming. These
+single observations cannot establish a worker default or predict
+end-to-end migration time. Production uses one worker.
+
+A separate upgrade check populated a cache with the 0.8.0 wheel using
+three generated files with two distinct byte identities. The new wheel
+retained both historical payloads, recomputed two identical clean results
+under the stricter key, then reused both on the next preview. No duplicate
+directory was created. This checks reuse after upgrade independently of
+the fresh fingerprint timings.
+
 ## Archive intake and lossless storage
 
 **Exploratory only.** Reading an existing archive and creating a new one
